@@ -1139,6 +1139,7 @@ function wlBddsFunds_(ss,year){
 function wlCfoGetFunds_(month){month=wlKey_(month);const ss=wlStore_(),u=wlAdmin_(ss);wlRequireTab_(u,'ЦФО',false);return wlBddsFunds_(ss,month.slice(0,4));}
 /** Export uses fresh server-checked data, not an unverified browser snapshot. */
 function wlReportExportData_(kind,period){
+ return wlReadSnapshot_(()=>{
  const ss=wlStore_(),user=wlAdmin_(ss);
  if(kind==='cfo'){
   const month=wlKey_(period);wlRequireTab_(user,'ЦФО',false);
@@ -1149,6 +1150,7 @@ function wlReportExportData_(kind,period){
   return {kind,boot:wlBoot_(),plan:wlGetBddsPlan_(year),facts:wlBddsSavedFacts_(year),history:year==='2026'?wlBddsHistorical2026_():null};
  }
  throw Error('Неизвестный отчёт');
+ });
 }
 function wlReportSaveDrive_(kind,period,encoded){
  const user=wlAdmin_(wlStore_());
@@ -1158,7 +1160,8 @@ function wlReportSaveDrive_(kind,period,encoded){
  if(typeof encoded!=='string'||encoded.length>12000000||!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded))throw Error('Некорректный файл');
  const bytes=Utilities.base64Decode(encoded);if(bytes.length<4||bytes[0]!==80||bytes[1]!==75||bytes[2]!==3||bytes[3]!==4)throw Error('Ожидается файл Excel');
  const name='WL_'+(kind==='cfo'?'БДДС_ЦФО_':'План-факт_')+period+'.xlsx';
- const file=DriveApp.createFile(Utilities.newBlob(bytes,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',name));
+ const folder=DriveApp.getFolderById('1pnQ686Fc6drD4au_muaUn2y7Tdo2tcLZ');
+ const file=folder.createFile(Utilities.newBlob(bytes,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',name));
  return {name:file.getName(),url:file.getUrl()};
 }
 function wlBddsSetFund_(month,field,value){

@@ -6,10 +6,13 @@ function wlIssueEmployeeCodes_(emails,requestId,replacements){
  return wlLock_(()=>{
   const ss=wlStore_();wlAdmin_(ss);
   const rules=wlRules_(ss),props=PropertiesService.getScriptProperties(),cache=CacheService.getScriptCache();
-  // Validate every recipient before issuing any code. Administrators are excluded.
+  // Administrators can only receive an individually requested missing code;
+  // the owner remains excluded and existing administrator codes are never replaced.
+  const owner=String(props.getProperty('WL_DDS_OWNER_EMAIL')||'').trim().toLowerCase();
   const targets=emails.map(email=>{
-   const found=rules.filter(r=>r.email===email&&r.enabled&&r.role!=='admin');
+   const found=rules.filter(r=>r.email===email&&r.enabled);
    if(found.length!==1)throw Error('Проверьте активный доступ сотрудника: '+email);
+   if(found[0].role==='admin'&&(!owner||email===owner||emails.length!==1||Object.prototype.hasOwnProperty.call(replacements,email)))throw Error('Код администратора можно создать только отдельно, без замены существующего');
    const raw=props.getProperty(wlAuthCredentialKey_(email))||'',version=raw?wlAuthDigest_(raw):'';
    let credential=null;if(raw){try{credential=JSON.parse(raw);}catch(_){throw Error('Не удалось прочитать код сотрудника: '+email);}}
    const retry=credential&&credential.requestId===requestId;
@@ -49,7 +52,8 @@ function wlRememberEmployeeCodes_(items){
   const ss=wlStore_();wlAdmin_(ss);const rules=wlRules_(ss),props=PropertiesService.getScriptProperties(),seen=new Set();
   const checked=items.map(item=>{
    const email=String(item.email||'').trim().toLowerCase(),code=String(item.code||'').trim().toLowerCase();
-   if(seen.has(email)||!/^[a-f0-9]{20}$/.test(code)||rules.filter(r=>r.email===email&&r.enabled&&r.role!=='admin').length!==1)throw Error('Проверьте почту и код сотрудника');seen.add(email);
+   const owner=String(props.getProperty('WL_DDS_OWNER_EMAIL')||'').trim().toLowerCase();
+   if(seen.has(email)||!/^[a-f0-9]{20}$/.test(code)||rules.filter(r=>r.email===email&&r.enabled&&(r.role!=='admin'||(owner&&email!==owner))).length!==1)throw Error('Проверьте почту и код сотрудника');seen.add(email);
    const raw=props.getProperty(wlAuthCredentialKey_(email));let credential;try{credential=JSON.parse(raw);}catch(_){}
    if(!credential||wlAuthDigest_(credential.salt+'|'+email+'|'+code)!==credential.hash)throw Error('Код не соответствует текущему доступу: '+email);
    return {email,code,codeVersion:wlAuthDigest_(raw)};

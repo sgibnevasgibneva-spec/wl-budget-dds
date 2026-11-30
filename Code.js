@@ -694,7 +694,7 @@ function wlDictionaryRemove_(kind,value){
     sh.getRange(pos+2,i+1).clearContent();wlInvalidateDictionaries_();return wlDictionaries_(ss);
   });
 }
-function wlGetSettings_(){const ss=wlStore_();wlAdmin_(ss);const codeProps=PropertiesService.getScriptProperties().getProperties(),codeVersion=email=>{const raw=codeProps[wlAuthCredentialKey_(email)];return raw?wlAuthDigest_(raw):'';};return {rules:wlRules_(ss).map(r=>({email:r.email,name:r.name||'',codeVersion:codeVersion(r.email),loginCode:r.enabled&&r.role!=='admin'?wlEmployeeCodeDisplay_(r.email,codeProps[wlAuthCredentialKey_(r.email)]||''):'',role:r.role,view:r.view,edit:r.edit,tabs:r.role==='admin'?WL_TAB_NAMES:r.tabs,tabEdit:r.role==='admin'?WL_TAB_NAMES:r.tabEdit,enabled:r.enabled})),departments:wlDictionaries_(ss).departments.map(d=>d.name),tabs:WL_TAB_NAMES,spreadsheetUrl:ss.getUrl()};}
+function wlGetSettings_(){const ss=wlStore_();wlAdmin_(ss);const codeProps=PropertiesService.getScriptProperties().getProperties(),owner=String(codeProps[WL_PREFIX+'OWNER_EMAIL']||'').trim().toLowerCase(),codeVersion=email=>{const raw=codeProps[wlAuthCredentialKey_(email)];return raw?wlAuthDigest_(raw):'';};return {rules:wlRules_(ss).map(r=>({email:r.email,name:r.name||'',isOwner:r.role==='admin'&&(!owner||r.email===owner),codeVersion:codeVersion(r.email),loginCode:r.enabled&&(r.role!=='admin'||(owner&&r.email!==owner))?wlEmployeeCodeDisplay_(r.email,codeProps[wlAuthCredentialKey_(r.email)]||''):'',role:r.role,view:r.view,edit:r.edit,tabs:r.role==='admin'?WL_TAB_NAMES:r.tabs,tabEdit:r.role==='admin'?WL_TAB_NAMES:r.tabEdit,enabled:r.enabled})),departments:wlDictionaries_(ss).departments.map(d=>d.name),tabs:WL_TAB_NAMES,spreadsheetUrl:ss.getUrl()};}
 function wlSaveAccess_(item){
   return wlLock_(()=>{
     const ss=wlStore_();wlAdmin_(ss);
@@ -1137,6 +1137,30 @@ function wlBddsFunds_(ss,year){
  sh.getRange(2,1,sh.getLastRow()-1,3).getValues().forEach(r=>{const m=wlMonthCellKey_(r[0],zone);if(!m||!m.startsWith(year+'-'))return;result[m]={begin:r[1]===''?null:Number(r[1]),end:r[2]===''?null:Number(r[2])};});return result;
 }
 function wlCfoGetFunds_(month){month=wlKey_(month);const ss=wlStore_(),u=wlAdmin_(ss);wlRequireTab_(u,'ЦФО',false);return wlBddsFunds_(ss,month.slice(0,4));}
+/** Export uses fresh server-checked data, not an unverified browser snapshot. */
+function wlReportExportData_(kind,period){
+ const ss=wlStore_(),user=wlAdmin_(ss);
+ if(kind==='cfo'){
+  const month=wlKey_(period);wlRequireTab_(user,'ЦФО',false);
+  return {kind,boot:wlBoot_(),month:wlGetMonth_(month),funds:wlCfoGetFunds_(month)};
+ }
+ if(kind==='planfact'){
+  const year=String(period||'');if(!/^\d{4}$/.test(year))throw Error('Неверный год');wlRequireTab_(user,'БДДС',false);
+  return {kind,boot:wlBoot_(),plan:wlGetBddsPlan_(year),facts:wlBddsSavedFacts_(year),history:year==='2026'?wlBddsHistorical2026_():null};
+ }
+ throw Error('Неизвестный отчёт');
+}
+function wlReportSaveDrive_(kind,period,encoded){
+ const user=wlAdmin_(wlStore_());
+ if(kind==='cfo'){wlRequireTab_(user,'ЦФО',false);period=wlKey_(period);wlRequireBudgetYear_(user,period);}
+ else if(kind==='planfact'){wlRequireTab_(user,'БДДС',false);period=String(period||'');if(!/^\d{4}$/.test(period)||!wlCanSeeBudgetYear_(user,period+'-01'))throw Error('Недоступный год');}
+ else throw Error('Неизвестный отчёт');
+ if(typeof encoded!=='string'||encoded.length>12000000||!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded))throw Error('Некорректный файл');
+ const bytes=Utilities.base64Decode(encoded);if(bytes.length<4||bytes[0]!==80||bytes[1]!==75||bytes[2]!==3||bytes[3]!==4)throw Error('Ожидается файл Excel');
+ const name='WL_'+(kind==='cfo'?'БДДС_ЦФО_':'План-факт_')+period+'.xlsx';
+ const file=DriveApp.createFile(Utilities.newBlob(bytes,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',name));
+ return {name:file.getName(),url:file.getUrl()};
+}
 function wlBddsSetFund_(month,field,value){
  month=wlKey_(month);if(!['begin','end'].includes(field))throw Error('Неизвестный показатель');
  if(value!==null&&(typeof value!=='number'||!Number.isFinite(value)))throw Error('Введите корректную сумму');

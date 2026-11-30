@@ -3,6 +3,8 @@ function wlRpc(token,name,args){
  const requestStarted=Date.now(),email=wlAuthSession_(token),authenticated=Date.now();if(!Array.isArray(args)||args.length>10)throw Error('Некорректный запрос');
  const methods={
  "wlStartup":wlStartup_,
+ "wlReportExportData":wlReportExportData_,
+ "wlReportSaveDrive":wlReportSaveDrive_,
  "wlMigrateLoginTriggers":wlMigrateLoginTriggers_,
 "wlGenerateLoginCode":wlGenerateLoginCode_,
 "wlIssueEmployeeCodes":wlIssueEmployeeCodes_,

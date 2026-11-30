@@ -206,9 +206,9 @@ header{flex:0 0 auto;position:relative;top:auto}
  <div id="deptExpenses"><div class="bulk-tip" id="bulkTip">Для массового удаления отметьте строки галочками слева. Удалённые записи можно восстановить через администратора.</div><div class="scroll"><table class="ledger" id="ledger"><thead id="ledgerHead"></thead><tbody id="ledgerBody"></tbody></table></div><div class="info">Заполняйте суммы по датам. Изменения сохраняются автоматически. Длинные названия можно вводить в несколько строк. Чтобы оставить комментарий к сумме, нажмите правой кнопкой мыши на её ячейку.</div></div>
  <div class="hidden" id="deptSummary"><div class="summarytitle toolbar"><b>Суммы по статьям выбранного отдела</b><span class="badge hidden" id="deptSummaryTotal" aria-hidden="true"></span></div><div class="sumscroll"><table class="sumtable"><thead><tr><th class="catcol">Статья ДДС</th><th>Итого за месяц</th></tr></thead><tbody id="deptSummaryBody"></tbody></table></div></div>
 </section>
-<section class="panel hidden" id="summaryView"><div class="toolbar"><div class="row"><h2 style="margin:0 9px 0 0;font-size:17px">БДДС ЦФО · план по отделам</h2><button class="btn active" id="summaryMonthly">По отделам за месяц</button><button class="btn" id="cfoFoldDepartments">− Отделы</button><button class="btn" id="cfoFold">Свернуть статьи</button><button class="btn" id="summaryDaily">По дням</button><input class="input" id="summarySearch" placeholder="Найти статью ДДС" aria-label="Поиск статьи"><select class="input" id="summaryDept" aria-label="Фильтр по отделу"><option value="">Все доступные отделы</option></select></div><span class="badge hidden" id="summaryTotal" aria-hidden="true"></span></div><div class="sumscroll"><table class="sumtable" id="summaryTable"><thead id="summaryHead"></thead><tbody id="summaryBody"></tbody></table></div></section>
+<section class="panel hidden" id="summaryView"><div class="toolbar"><div class="row"><h2 style="margin:0 9px 0 0;font-size:17px">БДДС ЦФО · план по отделам</h2><button class="btn active" id="summaryMonthly">По отделам за месяц</button><button class="btn" id="cfoFoldDepartments">− Отделы</button><button class="btn" id="cfoFold">Свернуть статьи</button><button class="btn" id="summaryDaily">По дням</button><input class="input" id="summarySearch" placeholder="Найти статью ДДС" aria-label="Поиск статьи"><select class="input" id="summaryDept" aria-label="Фильтр по отделу"><option value="">Все доступные отделы</option></select><button type="button" class="btn admin-only hidden" id="downloadCfoReport">Скачать Excel</button><button type="button" class="btn admin-only hidden" id="saveCfoReport">Сохранить на Google Диск</button></div><span class="badge hidden" id="summaryTotal" aria-hidden="true"></span></div><div class="sumscroll"><table class="sumtable" id="summaryTable"><thead id="summaryHead"></thead><tbody id="summaryBody"></tbody></table></div></section>
 <section class="panel hidden" id="bddsView" aria-label="Бюджет движения денежных средств">
- <div class="toolbar"><div class="row"><h2 style="margin:0;font-size:17px">План-факт</h2><select class="input" id="bddsYearSelect" aria-label="Год для БДДС"></select><button class="btn" id="bddsRefresh">Обновить отчёт</button><button class="btn" id="bddsFold">Свернуть статьи</button><button class="btn" id="bddsFoldMonths">Развернуть месяцы</button><input class="input admin-only hidden" id="bddsFactMonth" type="month" aria-label="Месяц для загрузки факта"><button class="btn primary admin-only hidden" id="bddsFetchFact" title="Только чтение данных из ФинТабло">Получить факт из ФинТабло</button></div><span class="status" id="bddsStatus">План из бюджетов отделов. Факт поступит из ФинТабло.</span></div>
+ <div class="toolbar"><div class="row"><h2 style="margin:0;font-size:17px">План-факт</h2><select class="input" id="bddsYearSelect" aria-label="Год для БДДС"></select><button class="btn" id="bddsRefresh">Обновить отчёт</button><button class="btn" id="bddsFold">Свернуть статьи</button><button class="btn" id="bddsFoldMonths">Развернуть месяцы</button><input class="input admin-only hidden" id="bddsFactMonth" type="month" aria-label="Месяц для загрузки факта"><button class="btn primary admin-only hidden" id="bddsFetchFact" title="Только чтение данных из ФинТабло">Получить факт из ФинТабло</button><button type="button" class="btn admin-only hidden" id="downloadPlanReport">Скачать Excel</button><button type="button" class="btn admin-only hidden" id="savePlanReport">Сохранить на Google Диск</button></div><span class="status" id="bddsStatus">План из бюджетов отделов. Факт поступит из ФинТабло.</span></div>
  <div class="sumscroll hidden" id="bddsCurrentBuffer"><table class="sumtable bdds-table" id="bddsTable"><thead id="bddsHead"></thead><tbody id="bddsBody"></tbody></table></div>
  <div id="bddsHistoryPanel" class="hidden"><table class="sumtable bdds-table"><thead id="bddsHistoryHead"></thead><tbody id="bddsHistoryBody"></tbody></table></div>
  <div class="sumscroll" id="bddsCombinedView"><table class="sumtable bdds-table"><thead id="bddsCombinedHead"></thead><tbody id="bddsCombinedBody"></tbody></table></div>
@@ -419,6 +419,49 @@ function excelBudgetPackage(records,filename,comments){
  ];
  const blob=makeStoredZip(parts),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;
  a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+// Export the fully expanded report as values, without changing the visible filters.
+function reportTableMatrix(head,body){
+ const matrix=[],occupied=[];
+ [...head.rows,...body.rows].forEach((tr,ri)=>{const row=[];let col=0;for(const cell of tr.cells){while(occupied[col]>ri){row[col]='';col++;}let value=cell.innerText.trim();if(value==='Добавить'||value==='—')value='';if(ri===0)value=value.replace(/^[+−]\s*/, '');if(cell.classList.contains('num')&&/^-?[\d\s\u00a0\u202f]+(?:[,.]\d+)?$/.test(value)){const n=Number(value.replace(/[\s\u00a0\u202f]/g,'').replace(',','.'));if(Number.isFinite(n))value=n;}row[col]=value;const span=cell.colSpan||1;for(let i=1;i<span;i++)row[col+i]='';if(cell.rowSpan>1)for(let i=0;i<span;i++)occupied[col+i]=ri+cell.rowSpan;col+=span;}matrix.push(row);});return matrix;
+}
+function reportXlsx(matrix){
+ const x='application/vnd.openxmlformats-officedocument.',parts=[
+ ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+x+'spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="'+x+'spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="'+x+'spreadsheetml.styles+xml"/></Types>'],
+ ['_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+ ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Отчёт" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+ ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+ ['xl/styles.xml','<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF27456C"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFill="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+ ['xl/worksheets/sheet1.xml',sheetXml(matrix,false).replace(/<cols>[\s\S]*?<\/cols>/,'<cols><col min="1" max="1" width="44" customWidth="1"/><col min="2" max="512" width="19" customWidth="1"/></cols>')]
+ ];return makeStoredZip(parts);
+}
+function exportReportMatrix(kind,snapshot,period){
+ const old={boot,dict,rows,monthKey,activeTab,cfoCollapsed,cfoDepartmentsCollapsed,summaryMode,summaryText,summaryDepartment,cfoFundsByYear,bddsData,bddsFactData,bddsHistoryData,bddsHistoryMode,bddsYear,bddsExpandedMonths,bddsCollapsed,bddsFocusTarget};
+ try{
+  boot=snapshot.boot;dict=boot.dict;
+  if(kind==='cfo'){
+   monthKey=period;rows=snapshot.month.rows;activeTab='ЦФО';summaryMode='monthly';summaryText='';summaryDepartment='';cfoCollapsed=false;cfoDepartmentsCollapsed=false;cfoFundsByYear={...cfoFundsByYear,[period.slice(0,4)]:snapshot.funds};renderSummary();
+   return reportTableMatrix($('summaryHead'),$('summaryBody'));
+  }
+  bddsYear=period;activeTab='БДДС';bddsData=snapshot.plan;bddsFactData=null;(snapshot.facts||[]).forEach(bddsApplyFactSnapshot);bddsHistoryData=snapshot.history;bddsHistoryMode=!!snapshot.history;bddsCollapsed=false;bddsFocusTarget='';bddsExpandedMonths=new Set(Array.from({length:12},(_,i)=>period+'-'+String(i+1).padStart(2,'0')));
+  const combine=bddsCombineTables;try{bddsCombineTables=()=>{};renderBddsView();if(bddsHistoryMode)renderBddsHistory();}finally{bddsCombineTables=combine;}bddsCombineTables();
+  return reportTableMatrix($('bddsCombinedHead'),$('bddsCombinedBody'));
+ }finally{
+  ({boot,dict,rows,monthKey,activeTab,cfoCollapsed,cfoDepartmentsCollapsed,summaryMode,summaryText,summaryDepartment,cfoFundsByYear,bddsData,bddsFactData,bddsHistoryData,bddsHistoryMode,bddsYear,bddsExpandedMonths,bddsCollapsed,bddsFocusTarget}=old);
+  if(kind==='cfo')renderSummary();else if(bddsData){renderBddsView();if(bddsHistoryMode&&bddsHistoryData)renderBddsHistory();}
+ }
+}
+async function exportReport(kind,drive){
+ if(!boot||!boot.user.admin||loading)return;
+ if(saving||pending.size){flush();alert('Дождитесь завершения автосохранения');return;}
+ const period=kind==='cfo'?monthKey:bddsYear,tab=activeTab,id=kind==='cfo'?(drive?'saveCfoReport':'downloadCfoReport'):(drive?'savePlanReport':'downloadPlanReport'),button=$(id);button.disabled=true;const label=button.textContent;button.textContent='Готовим…';
+ try{
+  const snapshot=await call('wlReportExportData',kind,period);
+  if(activeTab!==tab||(kind==='cfo'?monthKey:bddsYear)!==period)throw Error('Выбранный отчёт изменился. Запустите сохранение ещё раз.');
+  const blob=reportXlsx(exportReportMatrix(kind,snapshot,period)),name='WL_'+(kind==='cfo'?'БДДС_ЦФО_':'План-факт_')+period+'.xlsx';
+  if(drive){const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));const saved=await call('wlReportSaveDrive',kind,period,btoa(binary));const link=document.createElement('a');link.href=saved.url;link.target='_blank';link.rel='noopener';link.textContent='Открыть файл на Google Диске';const statusBox=kind==='cfo'?$('saveStatus'):$('bddsStatus');statusBox.textContent='Сохранено. ';statusBox.appendChild(link);}
+  else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+ }catch(e){showError(e);}finally{button.disabled=false;button.textContent=label;}
 }
 function downloadDepartmentBudget(){
  if(!boot||!dept||loading)return alert('Сначала выберите отдел и дождитесь загрузки данных');
@@ -806,7 +849,7 @@ async function issueLoginCodes(emails,replacements){
 }
 function employeeLoginCodeCell(rule){
  const td=document.createElement('td');td.className='employee-code-cell';
- if(rule.role==='admin'){td.textContent='—';return td;}
+ if(rule.isOwner){td.textContent='—';return td;}
  if(!rule.enabled){td.textContent='Доступ отключён';return td;}
  if(rule.loginCode){const input=document.createElement('input');input.type='text';input.readOnly=true;input.value=rule.loginCode;input.className='employee-code';input.setAttribute('aria-label','Личный код: '+(rule.name||rule.email));input.title='Нажмите, чтобы скопировать';input.onclick=async()=>{input.select();try{await navigator.clipboard.writeText(input.value);$('loginCodesStatus').textContent='Код скопирован: '+(rule.name||rule.email);}catch(_){$('loginCodesStatus').textContent='Код выделен — нажмите Ctrl+C';}};td.appendChild(input);}
  else if(rule.codeVersion){const input=document.createElement('input');input.type='text';input.className='employee-code';input.placeholder='Вставьте выданный код';input.setAttribute('aria-label','Сохранить выданный код: '+(rule.name||rule.email));input.title='Сохранить для показа прежний код без замены';input.onpaste=e=>{const text=e.clipboardData&&e.clipboardData.getData('text');if(text){e.preventDefault();rememberEmployeeCodes(rule.email,text,input);}};input.onchange=()=>{if(input.value.trim())rememberEmployeeCodes(rule.email,input.value,input);};td.appendChild(input);}
@@ -941,6 +984,8 @@ function wire(){
  $('ftCheck').onclick=ftCheck;$('ftApply').onclick=ftApply;
  $('downloadExcelTemplate').onclick=downloadExcelTemplate;
  $('exportDept').onclick=downloadDepartmentBudget;
+ $('downloadCfoReport').onclick=()=>exportReport('cfo',false);$('saveCfoReport').onclick=()=>exportReport('cfo',true);
+ $('downloadPlanReport').onclick=()=>exportReport('planfact',false);$('savePlanReport').onclick=()=>exportReport('planfact',true);
  $('amountNoteSave').onclick=()=>saveAmountNote($('amountNoteText').value);
  $('amountNoteRemove').onclick=()=>{if(confirm('Удалить все комментарии к этой сумме?'))saveAmountNote('',true);};
  $('amountNoteCancel').onclick=closeAmountNote;

@@ -2,6 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert'),crypto=require(
 const values=new Map(),entries=new Map(),rules=[{email:'owner@test.local',role:'admin',enabled:true},{email:'a@test.local',name:'A',role:'user',enabled:true,view:['HR']},{email:'b@test.local',name:'B',role:'user',enabled:true,view:['IT']},{email:'off@test.local',role:'user',enabled:false}];let admin=true;
 const props={getProperty:k=>values.get(k)||null,setProperty:(k,v)=>values.set(k,v),deleteProperty:k=>values.delete(k)},cache={get:k=>entries.get(k)||null,put:(k,v)=>entries.set(k,v),remove:k=>entries.delete(k)};
 const c={Utilities:{DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},getUuid:()=>crypto.randomUUID(),computeDigest:(_a,s)=>[...crypto.createHash('sha256').update(String(s)).digest()],base64EncodeWebSafe:a=>Buffer.from(a).toString('base64url')},PropertiesService:{getScriptProperties:()=>props},CacheService:{getScriptCache:()=>cache},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},wlStore_:()=>({}),wlRules_:()=>rules,wlLock_:f=>f(),wlAdmin_:()=>{if(!admin)throw Error('admin only');}};
+values.set('WL_DDS_OWNER_EMAIL','owner@test.local');rules.push({email:'newadmin@test.local',role:'admin',enabled:true});
 vm.createContext(c);vm.runInContext(fs.readFileSync('LoginSecurity.js','utf8')+'\n'+fs.readFileSync('LoginCodes.js','utf8'),c);
 const ownerCode=c.wlGenerateLoginCode_('owner@test.local').code,ownerSession=c.wlVerifyLogin('owner@test.local',ownerCode).token,ownerCredential=values.get(c.wlAuthCredentialKey_('owner@test.local'));
 const request=crypto.randomUUID(),emails=['a@test.local','b@test.local'];
@@ -17,6 +18,11 @@ const replaceRequest=crypto.randomUUID(),replacement={[first[0].email]:first[0].
 assert.equal(c.wlIssueEmployeeCodes_([first[0].email],replaceRequest,replacement).items[0].code,changed.code);
 assert.throws(()=>c.wlIssueEmployeeCodes_([first[0].email],crypto.randomUUID(),replacement));
 assert.equal(values.get(c.wlAuthCredentialKey_('owner@test.local')),ownerCredential);assert.equal(c.wlAuthSession_(ownerSession),'owner@test.local');
+assert.throws(()=>c.wlIssueEmployeeCodes_(['owner@test.local'],crypto.randomUUID(),{}));
+assert.throws(()=>c.wlIssueEmployeeCodes_(['newadmin@test.local','a@test.local'],crypto.randomUUID(),{}));
+const newAdmin=c.wlIssueEmployeeCodes_(['newadmin@test.local'],crypto.randomUUID(),{}).items[0],adminSession=c.wlVerifyLogin(newAdmin.email,newAdmin.code).token;
+assert.throws(()=>c.wlIssueEmployeeCodes_([newAdmin.email],crypto.randomUUID(),{[newAdmin.email]:newAdmin.codeVersion}));
+assert.equal(c.wlIssueEmployeeCodes_([newAdmin.email],crypto.randomUUID(),{}).items[0].status,'existing');assert.equal(c.wlAuthSession_(adminSession),newAdmin.email);assert.equal(c.wlAuthSession_(ownerSession),'owner@test.local');
 console.log('Bulk employee codes: replay-safe, existing codes preserved, guarded replacement, admin excluded, inactive recipients blocked');
 
 (async()=>{

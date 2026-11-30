@@ -1179,10 +1179,10 @@ function wlBddsHistorical2026_(){
  const ss=wlStore_(),user=wlAdmin_(ss);wlRequireTab_(user,'БДДС',false);
  const source=SpreadsheetApp.openById('1aVg5VqQkp1WSIeHYuK-SVrR5DRw22JqDy0qGhbN9Xkg'),sh=source.getSheetByName('БДДС');if(!sh)throw Error('В исходном файле не найден лист БДДС');
  const nr=Math.min(sh.getLastRow(),1000),nc=Math.min(sh.getLastColumn(),300);if(nr<2||nc<6)throw Error('В исходном БДДС не найдены данные');
- const range=sh.getRange(1,1,nr,nc),values=range.getValues(),shown=range.getDisplayValues(),zone=source.getSpreadsheetTimeZone()||Session.getScriptTimeZone(),months=[];
- values[0].forEach((v,i)=>{const key=wlMonthCellKey_(v,zone);if(key&&key.startsWith('2026-')&&i+4<nc)months.push({key,index:i});});
+ const header=sh.getRange(1,1,1,nc).getValues()[0],shown=sh.getRange(2,1,nr-1,nc).getDisplayValues(),zone=source.getSpreadsheetTimeZone()||Session.getScriptTimeZone(),months=[];
+ header.forEach((v,i)=>{const key=wlMonthCellKey_(v,zone);if(key&&key.startsWith('2026-')&&i+4<nc)months.push({key,index:i});});
  if(!months.length)throw Error('Не найдены месяцы 2026 года в первой строке исходного БДДС');
- const rows=shown.slice(1).filter(row=>String(row[0]||'').trim()).map(row=>({label:String(row[0]),cells:months.map(m=>row.slice(m.index,m.index+5).map(x=>String(x||'')))}));
+ const rows=shown.filter(row=>String(row[0]||'').trim()).map(row=>({label:String(row[0]),cells:months.map(m=>row.slice(m.index,m.index+5).map(x=>String(x||'')))}));
  return {months:months.map(m=>m.key),rows};
 }
 function wlGetBddsPlan_(year){

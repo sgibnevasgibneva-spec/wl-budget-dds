@@ -23,6 +23,35 @@ tables[0][1][4]='false';assert.throws(read,/Сеанс/);assert.equal(c.wlStore_
 values.set('WL_AUTH_EPOCH_'+c.wlAuthDigest_(email),'revoked');let before=calls;assert.equal(read(),null);assert.equal(calls,before);values.delete('WL_AUTH_EPOCH_'+c.wlAuthDigest_(email));
 values.delete(c.wlSkeletonMark_(month));assert.equal(read(),null);assert.equal(c.wlStore_,original);values.set(c.wlSkeletonMark_(month),String(Date.now()));
 http=403;assert.equal(read(),null);assert.equal(vm.runInContext('WL_STARTUP_BATCH_FALLBACK',c),'BATCH_PERMISSION_DENIED');http=200;
+// Exercise the real report dispatcher, including auth, the new ranges and date columns.
+for(const file of ['LoginDispatch.js','BddsFactStore.js','BddsHints.js','FinTabloSync.js','LoginCodes.js','LoginTriggers.js','YearArchive.js','YearReport.js']){
+ vm.runInContext(fs.readFileSync(file,'utf8'),c);
+}
+const originalGet=c.Sheets.Spreadsheets.Values.batchGet;
+const facts={year:'2026',month,articles:[],loadedAt:'2026-12-01T04:05:06Z'};
+const extra=[
+ [['month','begin','end'],[serial,123,456]],
+ [['year','month','id','notes'],['2026',serial,'test','[{"text":"note"}]']],
+ [['month','id','part','count','data','date'],[serial,'fact',1,1,JSON.stringify(facts),'']]
+];
+let requested=[];
+c.Sheets.Spreadsheets.Values.batchGet=(id,options)=>{
+ requested.push(options.ranges.length);
+ const values=[...tables,...extra].slice(0,options.ranges.length);
+ return JSON.parse(JSON.stringify({valueRanges:values.map(values=>({values}))}));
+};
+assert.throws(()=>c.wlRpc(token,'wlReportExportData',['cfo',month]),/администратор/);
+tables[0][1][1]='admin';
+const cfo=c.wlRpc(token,'wlReportExportData',['cfo',month]);
+assert.equal(cfo.timing.readMode,'batch');assert.equal(cfo.funds[month].begin,123);
+assert.equal(cfo.month.rows.length,3);assert.equal(cfo.month.rows.reduce((n,r)=>n+Object.values(r.amounts)[0],0),1054);
+assert(!('notes' in cfo.month.rows[0]));
+c.wlBddsHistorical2026_=()=>({months:['2026-01'],rows:[]});
+const pf=c.wlRpc(token,'wlReportExportData',['planfact','2026']);
+assert.equal(pf.timing.readMode,'batch');assert.equal(pf.plan.funds[month].end,456);
+assert.equal(pf.plan.comments[month+'|test'][0].text,'note');assert.equal(pf.facts[0].loadedAt,facts.loadedAt);
+assert.deepEqual(requested,[7,7,9]);assert.equal(c.wlStore_,original);
+c.Sheets.Spreadsheets.Values.batchGet=originalGet;
 tables[0]=[['Email'],[email]];assert.equal(read(),null); // Unmigrated ACL needs the writable regular service.
 assert.equal(c.wlTryStartupBatch_('bad',()=>assert.fail()),null);
 console.log('Batch startup: one fresh Sheets read, department isolation, fresh permission/closure checks, epoch revocation, serial dates, row order and safe fallback.');

@@ -5,6 +5,8 @@ function wlRpc(token,name,args){
  "wlStartup":wlStartup_,
  "wlReportExportData":wlReportExportData_,
  "wlReportSaveDrive":wlReportSaveDrive_,
+ "wlYearReportStatus":wlYearReportStatus_,
+ "wlYearReportSave":wlYearReportSave_,
  "wlMigrateLoginTriggers":wlMigrateLoginTriggers_,
 "wlGenerateLoginCode":wlGenerateLoginCode_,
 "wlIssueEmployeeCodes":wlIssueEmployeeCodes_,
@@ -56,6 +58,13 @@ function wlRpc(token,name,args){
  };if(!Object.prototype.hasOwnProperty.call(methods,name))throw Error('Неизвестная команда');
  WL_AUTH_EMAIL=email;try{const result=methods[name](...args);if(name==='wlStartup')result.timing={...result.timing,authMs:authenticated-requestStarted,requestServerMs:Date.now()-requestStarted};return result;}finally{WL_AUTH_EMAIL='';}
  };
+ if(name==='wlReportExportData'&&Array.isArray(args)&&['cfo','planfact'].includes(args[0])){
+  const started=Date.now(),fast=wlTryStartupBatch_(token,dispatch,args[0]);
+  // Missing optional sheets or a month needing reconciliation use the ordinary read.
+  const report=fast||wlReadSnapshot_(dispatch);
+  report.timing={readMode:fast?'batch':'regular',serverMs:Date.now()-started};
+  return report;
+ }
  if(name==='wlStartup'){
   const started=Date.now(),fast=wlTryStartupBatch_(token,dispatch);if(fast)return fast;
   const result=wlReadSnapshot_(dispatch);result.timing={...result.timing,readMode:'regular',fallbackReason:WL_STARTUP_BATCH_FALLBACK,requestServerMs:Date.now()-started};return result;

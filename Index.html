@@ -80,7 +80,15 @@ th,td{border-right:1px solid #e0e8f1;border-bottom:1px solid #e0e8f1;vertical-al
 
 /* Cell comments: context menu instead of controls overlaying the amounts. */
 .ledger td.amount-cell{position:relative}
-.ledger td.amount-cell.has-comment::after{content:"";position:absolute;right:0;top:0;border-top:12px solid #f2b83d;border-left:12px solid transparent;pointer-events:none}
+.note-icon{position:absolute;top:1px;left:2px;height:20px;width:24px;padding:1px;border:0;border-radius:5px;background:transparent;color:#4f6c91;display:grid;place-items:center;opacity:0}
+.note-icon::before{content:"";width:13px;height:10px;border:1.6px solid currentColor;border-radius:4px;background:linear-gradient(currentColor,currentColor) center/7px 1.5px no-repeat}
+.note-icon::after{content:"";position:absolute;left:6px;bottom:2px;width:4px;height:4px;border-left:2px solid currentColor;transform:skewY(-35deg)}
+.amount-cell:hover .note-icon,.amount-cell:focus-within .note-icon,.amount-cell.has-comment .note-icon,.amount-cell.has-amount .note-icon{opacity:1}
+.amount-cell.has-comment .note-icon{color:#875300;background:#ffedbb}
+.amount-cell .note-icon:hover,.amount-cell .note-icon:focus-visible{color:#174aaf;background:#dce9ff}
+.ledger td.amount-cell input.amount{padding-top:17px;padding-bottom:3px}
+@media(hover:none){.note-icon{opacity:1}}
+
 .comment-context-menu{position:fixed;z-index:150;min-width:240px;border:1px solid #d2deec;border-radius:9px;box-shadow:0 14px 32px #23395530;padding:5px;background:#fff}
 .comment-context-menu button{display:block;width:100%;text-align:left;border:0;border-radius:6px;background:#fff;padding:11px 12px;color:#253a55}
 .comment-context-menu button:hover{background:#eef4ff}
@@ -194,26 +202,67 @@ header{flex:0 0 auto;position:relative;top:auto}
 .bdds-table td.catcol{z-index:6;isolation:isolate}
 .bdds-table td.bdds-comment-cell{width:200px;min-width:200px;max-width:200px;overflow-wrap:anywhere}
 .bdds-table td.bdds-comment-cell span,.bdds-table td.bdds-comment-cell button{width:100%}
-.login-cover{position:fixed;inset:0;z-index:1000;background:#f3f6fa;display:grid;place-items:center;padding:20px}.login-card{max-width:410px;width:100%;padding:28px;background:white;border:1px solid #dce5ef;border-radius:14px;box-shadow:0 8px 28px #20345314}.login-card h2{margin:0 0 8px}.login-card p{line-height:1.5;color:#677b95}.login-card input{width:100%;margin:5px 0 10px}.login-card button{width:100%;margin:4px 0}.login-card .status{min-height:20px;display:block}.access-table .employee-code-cell{min-width:190px;width:190px}.employee-code{font:13px ui-monospace,Consolas,monospace;width:100%;min-width:180px;box-sizing:border-box;border:1px solid #d8e2ef;border-radius:6px;padding:7px;background:#f6f9fd;color:#233b61;cursor:copy}.employee-code:focus{outline:2px solid #95adf6}.access-table th,.access-table td{overflow-wrap:anywhere}#accessList{overflow-x:auto}#accessList>.access-table{min-width:760px}#accessList th:nth-child(5){width:200px}#accessList th:last-child{width:100px}.users-layout{grid-template-columns:minmax(0,2fr) minmax(310px,1fr)}.users-layout>.settings-card{min-width:0}@media(max-width:1200px){.users-layout{grid-template-columns:minmax(0,1fr)}}</style></head><body><div id="loginCover" class="login-cover"><div class="login-card"><h2>Вход в бюджет ДДС</h2><p>Введите почту и личный код, который вам передал администратор.</p><input class="input" id="loginEmail" type="email" autocomplete="email" placeholder="Электронная почта"><div id="loginCodeArea"><input class="input" id="loginCode" autocomplete="current-password" type="password" maxlength="20" placeholder="Личный код"><button class="btn primary" id="loginVerify">Войти</button></div><span class="status" id="loginStatus" role="status"></span></div></div>
+.login-cover{position:fixed;inset:0;z-index:1000;background:#f3f6fa;display:grid;place-items:center;padding:20px}.login-card{max-width:410px;width:100%;padding:28px;background:white;border:1px solid #dce5ef;border-radius:14px;box-shadow:0 8px 28px #20345314}.login-card h2{margin:0 0 8px}.login-card p{line-height:1.5;color:#677b95}.login-card input{width:100%;margin:5px 0 10px}.login-card button{width:100%;margin:4px 0}.login-card .status{min-height:20px;display:block}.access-table .employee-code-cell{min-width:190px;width:190px}.employee-code{font:13px ui-monospace,Consolas,monospace;width:100%;min-width:180px;box-sizing:border-box;border:1px solid #d8e2ef;border-radius:6px;padding:7px;background:#f6f9fd;color:#233b61;cursor:copy}.employee-code:focus{outline:2px solid #95adf6}.access-table th,.access-table td{overflow-wrap:anywhere}#accessList{overflow-x:auto}#accessList>.access-table{min-width:760px}#accessList th:nth-child(5){width:200px}#accessList th:last-child{width:100px}.users-layout{grid-template-columns:minmax(0,2fr) minmax(310px,1fr)}.users-layout>.settings-card{min-width:0}@media(max-width:1200px){.users-layout{grid-template-columns:minmax(0,1fr)}}
+#saveStatus{border-radius:8px;background:#eef3fb;color:#405876;padding:6px 10px;font-weight:600;max-width:min(460px,50vw)}
+#saveStatus[data-phase="saved"]{color:#146748;background:#e6f6ed}
+#saveStatus[data-phase="saving"]{color:#214da6;background:#e9f1ff}
+#saveStatus.error{background:#ffebed;color:#9e2433}
+#retrySave{margin-left:6px}
+#calendarReminder{padding:7px 16px;color:#794600;background:#fff2d6;font-size:12px}
+#calendarReminder:empty,.export-progress:empty{display:none}
+.report-menu{position:relative}
+.report-menu>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px}
+.report-menu>summary::-webkit-details-marker{display:none}
+.report-menu>summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.report-menu[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.report-menu>div{position:absolute;top:calc(100% + 5px);right:0;width:max-content;max-width:calc(100vw - 56px);background:white;z-index:20;padding:5px;border:1px solid #d6e0f0;border-radius:10px;box-shadow:0 6px 20px #163b7126;display:grid;gap:2px}
+.report-menu>div>.btn{text-align:left;border:0;font-weight:600}
+.export-progress{line-height:1.55;color:#244d88}
+.export-progress a{font-weight:bold;color:#244dbb}
+.export-progress small{font-size:11.5px;color:#516783;margin-left:8px}
+#bddsCombinedHead .bdds-month-head{height:60px;padding:2px 4px;white-space:nowrap;min-width:132px}
+#bddsCombinedHead .bdds-month-toggle{padding:1px;line-height:16px}
+#bddsCombinedHead tr:nth-child(2) th{top:60px;height:36px}
+.fact-stamp{display:block;color:#4f6785;font-size:11px;line-height:16px;font-weight:500;white-space:nowrap}
+#bddsUnclassified{flex:none;padding:8px 15px;background:#fff4db;color:#854608;border-bottom:1px solid #f3d9a5;font-size:12px;max-height:28vh;overflow:auto}
+#bddsUnclassified summary{cursor:pointer;font-weight:700}
+#bddsUnclassified p{margin:6px 0}
+#bddsUnclassified ul{margin:4px 0;padding-left:22px;line-height:1.55}
+#bddsView>#bddsCombinedView{min-height:80px}
+#bddsCombinedHead .fact-warning{color:#914812;font-weight:700}
+#bddsCombinedHead .bdds-month-head:has(.fact-warning){background:#fff0d0}
+</style></head><body><div id="loginCover" class="login-cover"><div class="login-card"><h2>Вход в бюджет ДДС</h2><p>Введите почту и личный код, который вам передал администратор.</p><input class="input" id="loginEmail" type="email" autocomplete="email" placeholder="Электронная почта"><div id="loginCodeArea"><input class="input" id="loginCode" autocomplete="current-password" type="password" maxlength="20" placeholder="Личный код"><button class="btn primary" id="loginVerify">Войти</button></div><span class="status" id="loginStatus" role="status"></span></div></div>
 <header><div class="top">
  <div class="brand"><span class="brand-mark"><img id="brandLogo" alt="WL" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAD8AAAAeCAYAAACbr8ZMAAAFlklEQVR4nO2Z23PV1RXHP2vv3zkhAwkhhoREwyWlIgYMlQC1NbQUa2VoR2YctR1m9MFxfPDBf8eZjr51egMfvJY4441gRwVjMUII6TEhF4I5kOQkJzm3314+/AoEzu/8cg5gfQjft/Pb6/bde+29115HFhYWWK4wP3YAPybukl+uWNbkvZIjuQz2P58jiX41k+No/Vr89k5xHXvC5bMZzPk+TKJfZWoSmZ1Ba1bjOn4u/o5HQlUkNYX96t/I2LDK7DTksrjN7eJ3PYGurCmLgCQnMOf7kJGEmiuTYC3+1p+J69yLrqiunLykpvD++qqaS2OQTiHZDMSrMIlz6k9elMJjh64L5/PY3hPYLz5Rmb4M6Vkkl4VCHrwYZiSh6nnitu26bn8hjf3kPcyZXpXpy8hCOpB3DpkYVRkbJv/8K4IXK036wiD2s4/UXBhE5lIwPxf4FUHGhtWNDZF/9iWpmLzX/Ybac6fB+dc/5rJIcgL78bvqWtaLe/BhZGIE792/qxn9FplKguqNhgp5JHkJ7/gxzW3bJQDmbC/243fUjA4FQd9Mai6FPduLn+jH3b+9eDw9h/3oLTXfnEKuTCKZm65qVWT6Mqb3U+Tgn9BVteWTl2wG82XPjcQXj89OY3u6Fd8X79gRNRMjUCiUdABgRhKQz+F98Cb2VI9KcgKcK61QyGPGLxSRl6EBvPf+EUx2ejbSp2QWkOnLFZL/bhyZT0eT+e8ZzORFlcmLkXLXsDBP7G+vqjl3OnS1w6Dmxow1iX68o6+puTgSPXGLbUj0eV5EXiVymwBBdlAucQB12NOfQz5Xvso9Tdf9DQ0QO/Kayvhw+T5jcbR+baRI0dRoYzNaU1e+k3JRAXFicVzbAwCYxFli//xzZcQBt2kLLHHaF+dFfAX+voNLL/8PCNe+E6pXIslLxI68rmasMuIAfmeXsEQWh24Kf/c+/K7fVezwTqGw7w+Cc3hv/0Vl/ELF+lq7Br9955JyoeR1VS2F/YfEtbZV7Ph24Tr24O7diD15HHumF9AldW6Gv/eAUEaRVPI41Lp7cJ1d//f0Lzx2SGR+Fu/9N5RctnIDYsAYZHRoSdHS5S3gGtZV7vw2UNj/JK5lA96xo0hy4taMqGJ7jqk51YNrbcM/+EcpdYBHkpeZqVsL4Bbgtu/C/9VBkVwW+9mHWlQtlg0NKj8mkeQEkstq/vDLgi2mGlkFmIGvbzWCiuA2bCb/+8OitXXI2a+Q1J2ZdMlmsH0nMWe+DB2PJn/u9B0JIgqueT35p14QbWwGwPadvI1VD0Eui+kPX8SS5K+9tsqE1q7BNbdWFJdre4D84ZdFWzdx9U42o99WZKMcyOxM6PfSK5/NlG3cbW4n/9wrouvKJ+869pB/+kXR+zYFJ/RVpOfKtlEurmbVzSh54GlNHXhe5ItNq6rx9x7A3/moaGMLMjQgtvfT6JyNxSk8+jj+Lx8XDblNtL4BSUc/ftyWh/C7nhC1FjM8iP3wLZVSixWL47Z3hl7ZpU/76mr8Pb/BnugO0fJwDz5M4ZH9ove1oTWrg6A6dqMnuoO3fZhO+0783b8W19qG1q4JJ9a5V8xIInQCXWML/i9+K27rDrRhHYigrT/BNbZI7OjrWvTMjcXJH3hGXMuGUF8S1beXqST2RLeawW/A92HValxDE7p1h7i1zWh9I1i7KDofM9CHPXX8f2WpQnwFbuP9uJ9uE21sRtc0EHbtXPM5l8Ie/xfmfJ+Sy0B9E66uHm26V9z6zWhDE1SvvFEpl8UMD2IGvlYzPgypKbR+bdBC2/IQpaq9SPIQNC+YSwVdGi8G8apgSywmvRh+AZm5AgvzwW9jYGVN0FQwJXSKJmAGZlNBQyW+AuJxtKo6+pXmXNDguNoSi1ehq+shFi/t5+4/NssUd8kvV3wPXGlgok7oPAAAAAAASUVORK5CYII="></span><div><h1>Бюджет ДДС</h1><small>Планирование движения денежных средств · все суммы в рублях</small></div></div>
  <div class="period"><button class="arrow" id="prev" title="Предыдущий месяц">‹</button><select id="monthSelect" aria-label="Выбрать месяц"></select><button class="arrow" id="next" title="Следующий месяц">›</button><span class="badge" id="monthStatus"></span><span class="status error" id="calendarNotice" role="status"></span><button class="btn small admin-only hidden" id="addMonthBtn">+ Месяц</button><button class="btn small admin-only hidden" id="closeMonthBtn">Закрыть месяц</button></div>
-</div><div style="display:flex;align-items:center"><nav class="nav" id="tabs" style="flex:1"></nav><button type="button" class="btn small" id="loginLogout" style="margin-right:14px">Выйти</button></div></header>
+</div><div style="display:flex;align-items:center"><nav class="nav" id="tabs" style="flex:1"></nav><span class="status" role="status" aria-live="polite" id="saveStatus">Загрузка…</span><button type="button" class="btn small danger hidden" id="retrySave">Повторить</button><button type="button" class="btn small" id="loginLogout" style="margin:0 14px 0 10px">Выйти</button></div><div id="calendarReminder" role="status"></div></header>
 <div class="wrap">
 <div class="errorpanel hidden" id="errorPanel"></div>
 <section class="panel" id="deptView">
- <div class="toolbar"><div class="row"><span class="label">Отдел:</span><select class="deptselect" id="departmentSelect"></select><button class="btn" id="addRow">+ Добавить строку</button><button class="btn" id="exportDept" type="button">Скачать бюджет (.xlsx)</button><button class="btn danger" id="bulkDelete" disabled>Удалить выбранные</button><span id="selectedCount" class="status">0 выбрано</span><span class="status" id="saveStatus">Загрузка…</span></div><div class="aux"><button class="btn active" id="deptExpensesBtn">Расходы по дням</button><button class="btn" id="deptSummaryBtn">Итого по статьям</button></div><span class="badge hidden" id="currentMonthBadge" aria-hidden="true"></span></div>
- <div id="deptExpenses"><div class="bulk-tip" id="bulkTip">Для массового удаления отметьте строки галочками слева. Удалённые записи можно восстановить через администратора.</div><div class="scroll"><table class="ledger" id="ledger"><thead id="ledgerHead"></thead><tbody id="ledgerBody"></tbody></table></div><div class="info">Заполняйте суммы по датам. Изменения сохраняются автоматически. Длинные названия можно вводить в несколько строк. Чтобы оставить комментарий к сумме, нажмите правой кнопкой мыши на её ячейку.</div></div>
+ <div class="toolbar"><div class="row"><span class="label">Отдел:</span><select class="deptselect" id="departmentSelect"></select><button class="btn" id="addRow">+ Добавить строку</button><button class="btn" id="exportDept" type="button">Скачать бюджет (.xlsx)</button><button class="btn danger" id="bulkDelete" disabled>Удалить выбранные</button><span id="selectedCount" class="status">0 выбрано</span></div><div class="aux"><button class="btn active" id="deptExpensesBtn">Расходы по дням</button><button class="btn" id="deptSummaryBtn">Итого по статьям</button></div><span class="badge hidden" id="currentMonthBadge" aria-hidden="true"></span></div>
+ <div id="deptExpenses"><div class="bulk-tip" id="bulkTip">Для массового удаления отметьте строки галочками слева. Удалённые записи можно восстановить через администратора.</div><div class="scroll"><table class="ledger" id="ledger"><thead id="ledgerHead"></thead><tbody id="ledgerBody"></tbody></table></div><div class="info">Заполняйте суммы по датам. Изменения сохраняются автоматически. Длинные названия можно вводить в несколько строк. Для комментария нажмите значок сообщения у суммы или щёлкните по ячейке правой кнопкой.</div></div>
  <div class="hidden" id="deptSummary"><div class="summarytitle toolbar"><b>Суммы по статьям выбранного отдела</b><span class="badge hidden" id="deptSummaryTotal" aria-hidden="true"></span></div><div class="sumscroll"><table class="sumtable"><thead><tr><th class="catcol">Статья ДДС</th><th>Итого за месяц</th></tr></thead><tbody id="deptSummaryBody"></tbody></table></div></div>
 </section>
-<section class="panel hidden" id="summaryView"><div class="toolbar"><div class="row"><h2 style="margin:0 9px 0 0;font-size:17px">БДДС ЦФО · план по отделам</h2><button class="btn active" id="summaryMonthly">По отделам за месяц</button><button class="btn" id="cfoFoldDepartments">− Отделы</button><button class="btn" id="cfoFold">Свернуть статьи</button><button class="btn" id="summaryDaily">По дням</button><input class="input" id="summarySearch" placeholder="Найти статью ДДС" aria-label="Поиск статьи"><select class="input" id="summaryDept" aria-label="Фильтр по отделу"><option value="">Все доступные отделы</option></select><button type="button" class="btn admin-only hidden" id="downloadCfoReport">Скачать Excel</button><button type="button" class="btn admin-only hidden" id="saveCfoReport">Сохранить на Google Диск</button></div><span class="badge hidden" id="summaryTotal" aria-hidden="true"></span></div><div class="sumscroll"><table class="sumtable" id="summaryTable"><thead id="summaryHead"></thead><tbody id="summaryBody"></tbody></table></div></section>
+<section class="panel hidden" id="summaryView"><div class="toolbar"><div class="row"><h2 style="margin:0 9px 0 0;font-size:17px">БДДС ЦФО · план по отделам</h2><details class="report-menu"><summary class="btn" id="cfoViewLabel">Вид таблицы</summary><div>
+  <button class="btn active" id="summaryMonthly">По отделам за месяц</button><button class="btn" id="summaryDaily">По дням</button>
+  <button class="btn" id="cfoFoldDepartments">Свернуть отделы</button><button class="btn" id="cfoFold">Свернуть статьи</button>
+ </div></details><input class="input" id="summarySearch" placeholder="Найти статью ДДС" aria-label="Поиск статьи"><select class="input" id="summaryDept" aria-label="Фильтр по отделу"><option value="">Все доступные отделы</option></select><details class="report-menu admin-only hidden"><summary class="btn primary">Выгрузить</summary><div>
+ <button type="button" class="btn" id="downloadCfoReport">Скачать Excel</button>
+ <button type="button" class="btn" id="saveCfoReport">Сохранить Excel на Google Диск</button>
+ <button type="button" class="btn" id="saveCfoYear">Добавить в таблицу за год</button>
+ </div></details></div><span class="status export-progress" id="cfoYearStatus" aria-live="polite"></span><span class="badge hidden" id="summaryTotal" aria-hidden="true"></span></div><div class="sumscroll"><table class="sumtable" id="summaryTable"><thead id="summaryHead"></thead><tbody id="summaryBody"></tbody></table></div></section>
 <section class="panel hidden" id="bddsView" aria-label="Бюджет движения денежных средств">
- <div class="toolbar"><div class="row"><h2 style="margin:0;font-size:17px">План-факт</h2><select class="input" id="bddsYearSelect" aria-label="Год для БДДС"></select><button class="btn" id="bddsRefresh">Обновить отчёт</button><button class="btn" id="bddsFold">Свернуть статьи</button><button class="btn" id="bddsFoldMonths">Развернуть месяцы</button><input class="input admin-only hidden" id="bddsFactMonth" type="month" aria-label="Месяц для загрузки факта"><button class="btn primary admin-only hidden" id="bddsFetchFact" title="Только чтение данных из ФинТабло">Получить факт из ФинТабло</button><button type="button" class="btn admin-only hidden" id="downloadPlanReport">Скачать Excel</button><button type="button" class="btn admin-only hidden" id="savePlanReport">Сохранить на Google Диск</button></div><span class="status" id="bddsStatus">План из бюджетов отделов. Факт поступит из ФинТабло.</span></div>
+ <div class="toolbar"><div class="row"><h2 style="margin:0;font-size:17px">План-факт</h2><select class="input" id="bddsYearSelect" aria-label="Год для БДДС"></select><button class="btn" id="bddsRefresh">Обновить отчёт</button><button class="btn" id="bddsFold">Свернуть статьи</button><button class="btn" id="bddsFoldMonths">Развернуть месяцы</button><input class="input admin-only hidden" id="bddsFactMonth" type="month" aria-label="Месяц для загрузки факта"><button class="btn primary admin-only hidden" id="bddsFetchFact" title="Только чтение данных из ФинТабло">Получить факт из ФинТабло</button><details class="report-menu admin-only hidden"><summary class="btn primary">Выгрузить</summary><div>
+ <button type="button" class="btn" id="downloadPlanReport">Скачать Excel</button><button type="button" class="btn" id="savePlanReport">Сохранить Excel на Google Диск</button>
+ </div></details></div><span class="status export-progress" id="planExportStatus" aria-live="polite"></span><span class="status" id="bddsStatus">План из бюджетов отделов. Факт поступит из ФинТабло.</span></div>
+ <details id="bddsUnclassified" class="hidden"><summary id="bddsUnclassifiedTitle" aria-live="polite"></summary>
+ <p>Проверьте статьи в справочнике и распределение платежей в ФинТабло. Затем повторно загрузите факт за нужный месяц.</p>
+ <ul id="bddsUnclassifiedBody"></ul></details>
  <div class="sumscroll hidden" id="bddsCurrentBuffer"><table class="sumtable bdds-table" id="bddsTable"><thead id="bddsHead"></thead><tbody id="bddsBody"></tbody></table></div>
  <div id="bddsHistoryPanel" class="hidden"><table class="sumtable bdds-table"><thead id="bddsHistoryHead"></thead><tbody id="bddsHistoryBody"></tbody></table></div>
  <div class="sumscroll" id="bddsCombinedView"><table class="sumtable bdds-table"><thead id="bddsCombinedHead"></thead><tbody id="bddsCombinedBody"></tbody></table></div>
- <details id="bddsUnclassified" class="hidden" style="margin:16px"><summary id="bddsUnclassifiedTitle"></summary><p class="subtle">Эти операции не включены в план-факт. Проверьте статьи в ФинТабло и загрузите факт повторно.</p><div class="sumscroll" style="max-height:300px"><table class="sumtable"><thead><tr><th>Дата</th><th>Тип</th><th>Сумма</th><th>Описание</th><th>Причина</th><th>ID операции</th></tr></thead><tbody id="bddsUnclassifiedBody"></tbody></table></div></details>
- <p class="subtle bdds-footnote">Нажмите на месяц, чтобы раскрыть план, факт и комментарии. Загруженный факт сохраняется в приложении.</p>
+
+ <p class="subtle bdds-footnote">Нажмите на месяц, чтобы раскрыть план, факт и комментарии. Время загрузки факта указано по Москве.</p>
 </section>
 <div class="note-modal-bg hidden" id="bddsCommentOverlay" role="presentation"><div class="note-modal" role="dialog" aria-modal="true">
  <h3>Комментарии БДДС</h3><p id="bddsCommentContext"></p><div class="comment-history" id="bddsCommentHistory" style="max-height:220px;overflow:auto"></div>
@@ -234,7 +283,7 @@ header{flex:0 0 auto;position:relative;top:auto}
 <div class="settings-card admin-only hidden" style="margin-top:16px;max-width:960px">
 <h3>План БДДС · выгрузка в ФинТабло</h3>
 <p class="subtle">Сравните план за выбранный месяц с ФинТабло. Сверка ничего не меняет; отправка выполняется после отдельного подтверждения.</p>
-<div class="row"><label for="ftBudgetMonth">Месяц</label><input class="input" type="month" id="ftBudgetMonth"><button class="btn" type="button" id="ftBudgetPreview">Сравнить с ФинТабло</button><button class="btn primary" type="button" id="ftBudgetSend" disabled>Отправить план</button></div><div id="ftBudgetResult" class="subtle" style="margin-top:12px"></div>
+<div class="row"><label for="ftBudgetMonth">Месяц</label><input class="input" type="month" id="ftBudgetMonth"><button class="btn" type="button" id="ftBudgetPreview">Сравнить с ФинТабло</button><button class="btn primary" type="button" id="ftBudgetSend" disabled>Отправить план</button></div><div id="ftBudgetResult" class="subtle" style="margin-top:12px" aria-live="polite">Чтобы отправить план, сначала выберите месяц и выполните сравнение.</div>
 <p class="subtle">Отправляются только отсутствующие записи без направления. Совпадающие суммы пропускаются, а расхождения требуют проверки.</p>
 </div></section>
 <section class="panel blockpad hidden" id="settingsView"><h2>Настройки доступа</h2><p class="subtle">Видимость отделов и возможность редактирования назначаются по почте сотрудника. Личный код передайте сотруднику самостоятельно. Права проверяются на сервере при каждой операции.</p>
@@ -265,16 +314,17 @@ header{flex:0 0 auto;position:relative;top:auto}
 <li>Нажмите «+ Добавить строку» или откройте уже заполненную строку.</li>
 <li>Выберите «Как платим?» и «Откуда платим?», затем укажите название или описание расхода. Статью ДДС назначит администратор.</li>
 <li>Внесите сумму в день планируемой оплаты. Можно использовать формулы, например <b>=1500*3</b> или <b>=1000+250</b>. Все суммы указываются в рублях.</li>
-<li>Чтобы добавить комментарий к сумме, нажмите правой кнопкой мыши на ячейку с суммой.</li>
+<li>Чтобы добавить или прочитать комментарий, нажмите значок сообщения в углу ячейки. Также работает правая кнопка мыши.</li>
 <li>Чтобы удалить строку, отметьте её галочкой и нажмите «Удалить выбранные». Можно выбрать сразу несколько строк.</li>
-<li>Изменения сохраняются автоматически. Прежде чем закрыть страницу, дождитесь надписи «Сохранено ✓».</li>
+<li>Статус сохранения виден вверху страницы. При ошибке нажмите «Повторить». Перед закрытием дождитесь надписи «Сохранено ✓». Если нажать «Скачать бюджет» во время сохранения, скачивание начнётся после записи изменений.</li>
 <li>Чтобы посмотреть итог, нажмите «Итого по статьям». При необходимости бюджет можно скачать кнопкой «Скачать бюджет».</li>
 </ol><div class="callout"><b>Важно:</b> после закрытия месяца изменить бюджет нельзя.</div></div>
 <div class="instruction admin-only hidden" id="adminGuide" style="margin-top:14px"><h2>Инструкция администратора</h2>
 <ol><li><b>Пользователи:</b> откройте «Настройки» и назначьте ФИО, Google email, видимость и редактирование отделов и вкладок. Не предоставляйте права администратора сотрудникам.</li>
 <li><b>Новые месяцы:</b> добавляйте кнопкой «+ Месяц». Закрытый месяц блокирует ввод; открыть его может только администратор.</li>
 <li><b>Закрытие года и архив:</b> с 1 января сотрудникам автоматически перестают показываться месяцы завершённого года. Администратор сохраняет доступ к историческим месяцам. Кнопка «Закрыть год» отдельно блокирует изменения, в том числе для администратора; резервный архив создавайте и проверяйте до закрытия.</li>
-<li><b>Excel:</b> скачайте бюджет в «Отделах», внесите изменения в дни и суммы, не меняйте ID строки и контрольную сумму, затем передайте файл администратору. В «Настройках» администратор проверит изменения и подтвердит импорт. Шаблон и выгрузка имеют одинаковую структуру.</li><li><b>ЦФО и БДДС:</b> автоматические отчёты по бюджетам отделов. В БДДС пока отображается план, а факт и отклонения появятся после подключения ФинТабло.</li><li><b>ФинТабло:</b> в отдельной вкладке «ФинТабло» получите список статей, отметьте нужные изменения и подтвердите импорт в наш справочник. Это не отправляет данные в ФинТабло. Выгрузка плана БДДС будет отдельным этапом с подтверждением.</li>
+<li><b>Excel:</b> скачайте бюджет в «Отделах», внесите изменения в дни и суммы, не меняйте ID строки и контрольную сумму, затем передайте файл администратору. В «Настройках» администратор проверит изменения и подтвердит импорт. Шаблон и выгрузка имеют одинаковую структуру.</li><li>В «БДДС ЦФО» откройте меню «Вид», чтобы свернуть отделы или статьи и переключиться на дни. В меню «Выгрузить» можно скачать Excel, сохранить его на общем Диске или добавить месяц в годовую таблицу. В отчёт попадут все разделы и отделы независимо от фильтров на экране.</li>
+<li>В разделе «План-факт» выберите завершённый месяц и нажмите «Получить факт из ФинТабло». Под названием месяца видно время последней загрузки по Москве. Раскройте «Проверить факт», чтобы увидеть пропуски. Для старых загрузок без подсчёта операций повторно получите факт. В «Выгрузить» доступен Excel за выбранный год.</li><li><b>ФинТабло:</b> в отдельной вкладке «ФинТабло» получите список статей, отметьте нужные изменения и подтвердите импорт в наш справочник. Это не отправляет данные в ФинТабло. Перед отправкой плана выберите месяц и сравните данные с ФинТабло. Отправка требует отдельного подтверждения.</li>
 <li><b>Архивные статьи:</b> исключаются из новых выпадающих списков, но исторические строки и суммы остаются на месте. При необходимости вручную переклассифицируйте старые операции.</li>
 <li><b>Контроль:</b> проверяйте «Настройки → Проверка изменённых описаний», корзину, корректность импорта Excel и своды по отделам. Перед крупными изменениями сохраняйте резервную копию Google Sheets.</li></ol>
 </div></section>
@@ -315,7 +365,7 @@ function authSet(token){try{if(localStorage.getItem('wl_auth_token')!==token)loc
 function authClear(){try{localStorage.removeItem('wl_startup_snapshot_v1');localStorage.removeItem('wl_auth_token');}catch(_){}try{sessionStorage.removeItem('wl_auth_token');}catch(_){}}
 function call(name,...args){return new Promise((resolve,reject)=>{if(!window.google||!google.script||!google.script.run){reject(new Error('Для работы с сервером откройте опубликованное приложение Apps Script'));return;}google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>{if(/Сеанс истёк|Войдите в приложение/.test(String(e&&e.message||e))){authClear();$('loginCover').classList.remove('hidden');$('loginStatus').textContent='Сеанс закончился. Войдите снова.';}reject(e);}).wlRpc(authGet(),name,args);});}
 let selectedRowIds=new Set(), selectedTrashEntries=new Set(), importPrepared=null, importFileName='', summaryText='', summaryDepartment='';
-let ftBudgetState=null;
+let ftBudgetState=null,ftBudgetPreviewRun=0;
 let cfoCollapsed=false,cfoDepartmentsCollapsed=false,bddsCollapsed=false,bddsData=null,bddsPlanLoadedAt=0,bddsYear='',bddsFactData=null,bddsExpandedMonths=new Set(),bddsCommentTarget=null,bddsHistoryMode=false,bddsHistoryData=null,cfoFundsByYear={},bddsSavedYears={},bddsFocusTarget='';
 /* Единый шаблон генерируется тем же кодом, что выгрузка отдела. */
 let noteTarget=null;
@@ -345,17 +395,34 @@ function calendarPaymentDay(key,day){
 }
 function canEdit(){return !loading&&!closed&&boot&&boot.user&&boot.user.tabEdit.includes('Отделы')&&boot.user.edit.includes(dept);}
 function canEditCategory(){return canEdit()&&boot.user.admin;}
-function status(s,error){$('saveStatus').textContent=s;$('saveStatus').classList.toggle('error',!!error);}
+function status(s,error){
+ const el=$('saveStatus');
+ el.textContent=s;
+ el.classList.toggle('error',!!error);
+ el.dataset.phase=error?'error':(saving||pending.size)?'saving':s.includes('✓')?'saved':'info';
+ $('retrySave').classList.toggle('hidden',!saveError||saving);
+}
+function calendarReminder(calendar,admin,selected,now){
+ if(!admin)return '';
+ const last=Math.max(...Object.keys(calendar||{}).filter(y=>/^\d{4}$/.test(y)).map(Number));
+ if(!Number.isFinite(last))return '';
+ const threshold=last+'-09';
+ if(now<threshold&&selected<threshold)return '';
+ if(selected.slice(0,4)>String(last))return '';
+ return 'До планирования на '+(last+1)+' год обновите производственный календарь. Сейчас он подключён по '+last+' год включительно.';
+}
 function showError(e){$('errorPanel').textContent='Ошибка: '+(e&&e.message||String(e));$('errorPanel').classList.remove('hidden');}
 function hideError(){$('errorPanel').classList.add('hidden');}
 function periodStatus(){
  const period=months.find(m=>m.key===monthKey),s=period?period.status:'Открыт';closed=s==='Закрыт';$('monthStatus').textContent=closed?'🔒 Закрыт':'● Открыт';$('monthStatus').className='badge '+(closed?'closed':'good');
  const notice=$('calendarNotice');if(notice)notice.textContent=calendarPaymentDay(monthKey,1)==='unknown'?'Календарь на '+monthKey.slice(0,4)+' год не подключён — новые оплаты недоступны':'';
+ const moscow=new Date(Date.now()+3*3600000).toISOString().slice(0,7);
+ $('calendarReminder').textContent=calendarReminder(boot.workCalendar,boot.user.admin,monthKey,moscow);
  $('closeMonthBtn').textContent=closed?'Открыть месяц':'Закрыть месяц';$('currentMonthBadge').textContent=monthLabel(monthKey);
  $('prev').disabled=months.findIndex(m=>m.key===monthKey)<=0;$('next').disabled=months.findIndex(m=>m.key===monthKey)>=months.length-1;
 }
 function selectMonths(){const sel=$('monthSelect');sel.innerHTML=months.map(m=>'<option value="'+esc(m.key)+'">'+esc(monthLabel(m.key))+(m.status==='Закрыт'?' · закрыт':'')+'</option>').join('');sel.value=monthKey;periodStatus();}
-function changeMonth(key){if(!months.some(m=>m.key===key))return;if(saving||pending.size){queuedMonth=key;status('Сохраняем перед сменой месяца…');$('monthSelect').value=monthKey;flush();return;}selectedRowIds.clear();monthKey=key;bddsYear=key.slice(0,4);bddsExpandedMonths=new Set([key]);selectMonths();if(activeTab==='БДДС')renderBdds();else loadMonth();}
+function changeMonth(key){if(!months.some(m=>m.key===key))return;if(saving||pending.size){queuedMonth=key;status('Сохраняем перед сменой месяца…');$('monthSelect').value=monthKey;flush();return;}selectedRowIds.clear();monthKey=key;bddsYear=key.slice(0,4);bddsExpandedMonths=new Set([key]);selectMonths();if(activeTab==='БДДС')renderBdds();if(boot.user.tabs.some(t=>t==='Отделы'||t==='ЦФО'))loadMonth();}
 function shiftMonth(delta){const i=months.findIndex(m=>m.key===monthKey)+delta;if(i>=0&&i<months.length)changeMonth(months[i].key);}
 function tabs(){const nav=$('tabs');nav.innerHTML='';
  TABS.forEach(t=>{if(!boot.user.tabs.includes(t))return;let b=document.createElement('button');
@@ -418,8 +485,7 @@ function excelBudgetPackage(records,filename,comments){
   ['xl/styles.xml','<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00;[Red](#,##0.00);–"/></numFmts><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF27456C"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFill="1" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
   ['xl/worksheets/sheet1.xml',sheetXml(budget,true)],['xl/worksheets/sheet2.xml',sheetXml(notes,false)]
  ];
- const blob=makeStoredZip(parts),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;
- a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ startFileDownload(makeStoredZip(parts),filename);
 }
 // Export the fully expanded report as values, without changing the visible filters.
 function reportTableMatrix(head,body){
@@ -460,21 +526,107 @@ function exportReportMatrix(kind,snapshot,period){
   if(kind==='cfo')renderSummary();else if(bddsData){renderBddsView();if(bddsHistoryMode&&bddsHistoryData)renderBddsHistory();}
  }
 }
-async function exportReport(kind,drive){
- if(!boot||!boot.user.admin||loading)return;
- if(saving||pending.size){flush();alert('Дождитесь завершения автосохранения');return;}
- const period=kind==='cfo'?monthKey:bddsYear,tab=activeTab,id=kind==='cfo'?(drive?'saveCfoReport':'downloadCfoReport'):(drive?'savePlanReport':'downloadPlanReport'),button=$(id);button.disabled=true;const label=button.textContent;button.textContent='Готовим…';
- try{
-  const snapshot=await call('wlReportExportData',kind,period);
-  if(activeTab!==tab||(kind==='cfo'?monthKey:bddsYear)!==period)throw Error('Выбранный отчёт изменился. Запустите сохранение ещё раз.');
-  const blob=reportXlsx(exportReportMatrix(kind,snapshot,period),kind,period),name='WL_'+(kind==='cfo'?'БДДС_ЦФО_':'План-факт_')+period+'.xlsx';
-  if(drive){const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));const saved=await call('wlReportSaveDrive',kind,period,btoa(binary));const link=document.createElement('a');link.href=saved.url;link.target='_blank';link.rel='noopener';link.textContent='Открыть файл на Google Диске';const statusBox=kind==='cfo'?$('saveStatus'):$('bddsStatus');statusBox.textContent='Сохранено. ';statusBox.appendChild(link);}
-  else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
- }catch(e){showError(e);}finally{button.disabled=false;button.textContent=label;}
+function reportTimer(box){
+ const start=performance.now(),timings=[];let paused=0;
+ const seconds=ms=>(ms/1000).toFixed(2).replace('.',',')+' с';
+ return {
+  async measure(label,message,action){
+   box.textContent=message;
+   const before=performance.now(),result=await action();
+   timings.push(label+' '+seconds(performance.now()-before));
+   return result;
+  },
+  finish(message,url,caption){
+   box.textContent=message;
+   if(url){
+    const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent=caption;
+    box.append(' ',link);
+   }
+   const detail=document.createElement('small');
+   detail.textContent=timings.concat('всего '+seconds(performance.now()-start-paused)).join(' · ');
+   box.appendChild(detail);
+  },
+  exclude(ms){paused+=ms;}
+ };
 }
-function downloadDepartmentBudget(){
+function startFileDownload(blob,name){
+ const url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download=name;document.body.appendChild(link);
+ link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+async function reportToDrive(kind,period,blob,check){
+ const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';
+ for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+ check();
+ return call('wlReportSaveDrive',kind,period,btoa(binary));
+}
+async function exportReport(kind,drive,annual=false){
+ if(!boot||!boot.user.admin)return;
+ const cfo=kind==='cfo',box=$(cfo?'cfoYearStatus':'planExportStatus');
+ const buttons=(cfo?['downloadCfoReport','saveCfoReport','saveCfoYear']:['downloadPlanReport','savePlanReport']).map($);
+ if(buttons.some(b=>b.disabled))return;
+ const selectedPeriod=()=>cfo?monthKey:bddsYear;
+ const period=selectedPeriod(),tab=activeTab,version=loadVersion;
+ if(loading||!period){box.textContent='Дождитесь загрузки бюджета.';return;}
+ const caption=cfo?monthLabel(period):period+' год';
+ let revision;
+ const check=()=>{
+  if(loading||tab!==activeTab||selectedPeriod()!==period||version!==loadVersion||saving||pending.size||editRevision!==revision)
+   throw Error('Отчёт изменился. Выберите нужный период и запустите выгрузку снова.');
+ };
+ buttons.forEach(b=>b.disabled=true);
+ const timer=reportTimer(box);
+ box.classList.remove('error');
+ try{
+  if(saving||pending.size)await timer.measure('сохранение правок','Сохраняем изменения перед выгрузкой…',waitForBudgetSave);
+  revision=editRevision;check();
+  let state;
+  if(annual){
+   state=await timer.measure('проверка','Проверяем годовую таблицу…',()=>call('wlYearReportStatus',period));
+   check();
+   if(state.monthExists){
+    const before=performance.now();
+    const update=confirm('Обновить '+caption+' в годовой таблице? Данные и оформление этого месяца будут заменены. Остальные месяцы сохранятся.');
+    timer.exclude(performance.now()-before);
+    if(!update){box.textContent='Обновление отменено.';return;}
+   }
+  }
+  const snapshot=await timer.measure('данные','Получаем данные · '+caption+'…',()=>call('wlReportExportData',kind,period));
+  check();
+  const file=await timer.measure(annual?'таблица':'Excel',annual?'Готовим таблицу…':'Формируем Excel…',()=>{
+   const matrix=exportReportMatrix(kind,snapshot,period);
+   return annual?matrix.map(r=>({values:Array.from(r,v=>v==null?'':v),kind:r.reportKind||'normal'})):reportXlsx(matrix,kind,period);
+  });
+  check();
+  if(annual){
+   const saved=await timer.measure('запись','Записываем месяц в таблицу…',()=>call('wlYearReportSave',period,file,state.token));
+   timer.finish(caption+(saved.replaced?' · обновлено.':' · добавлено.'),saved.url,'Открыть таблицу за '+period.slice(0,4)+' год');
+  }else if(drive){
+   const saved=await timer.measure('Диск','Сохраняем на Google Диск…',()=>reportToDrive(kind,period,file,check));
+   timer.finish(caption+' · сохранено.',saved.url,'Открыть на Google Диске');
+  }else{
+   startFileDownload(file,'WL_'+(cfo?'БДДС_ЦФО_':'План-факт_')+period+'.xlsx');
+   timer.finish(caption+' · файл готов.');
+  }
+ }catch(e){box.classList.add('error');box.textContent=e.message||String(e);}
+ finally{buttons.forEach(b=>b.disabled=false);}
+}
+function saveCfoYear(){return exportReport('cfo',true,true);}
+async function downloadDepartmentBudget(){
  if(!boot||!dept||loading)return alert('Сначала выберите отдел и дождитесь загрузки данных');
- if(saving||pending.size){flush();return alert('Дождитесь завершения автосохранения и повторите скачивание');}
+ const button=$('exportDept'),label=button.textContent,requested=dept,key=monthKey,version=loadVersion;
+ if(button.disabled)return;
+ button.disabled=true;
+ try{
+  if(saving||pending.size){button.textContent='Сохраняем перед скачиванием…';await waitForBudgetSave();}
+  if(loading||activeTab!=='Отделы'||dept!==requested||key!==monthKey||version!==loadVersion||saving||pending.size)
+   throw Error('Выбран другой отдел или месяц. Выгрузка отменена.');
+  button.textContent='Формируем Excel…';
+  exportSavedDepartment();
+ }catch(e){alert(e.message||String(e));}
+ finally{button.disabled=false;button.textContent=label;}
+}
+function exportSavedDepartment(){
  const own=rows.filter(r=>r.department===dept),data=[],comments=[];
  for(const r of own){
    data.push([monthKey,dept,r.payment||'',r.source||'',r.category||'',r.description||'',...Array.from({length:31},(_,i)=>Number((r.amounts||{})[i+1])||''),rowSum(r),r.id,excelFingerprint(monthKey,r),cashFlowType(r)==='income'?'Поступление':'Списание']);
@@ -496,6 +648,14 @@ function commentMessages(raw){
 function updateAmountNoteMarker(cell,row,day){
  const messages=commentMessages((row.notes||{})[day]);
  cell.classList.toggle('has-comment',messages.length>0);
+ cell.classList.toggle('has-amount',!!Number(row.amounts&&row.amounts[day]));
+ const icon=cell.querySelector('.note-icon');
+ const action=messages.length?'Комментарии ('+messages.length+')':'Добавить комментарий';
+ icon.title=action+' · Shift + F10';
+ icon.setAttribute('aria-label',action+' · '+day+' число');
+ icon.hidden=!messages.length&&!canEdit();
+ icon.tabIndex=cell.querySelector('input').disabled&&messages.length?0:-1;
+ icon.classList.toggle('hidden',icon.hidden);
  const last=messages[messages.length-1];
  cell.title=last?'Комментарии: '+messages.length+' · '+(last.by||last.email||'Автор не указан')+'\n'+last.text:'Правый клик: добавить комментарий';
 }
@@ -654,7 +814,7 @@ function makeRow(r){const tr=document.createElement('tr');tr.dataset.rowId=r.id;
    if(n==='')delete r.amounts[day];else r.amounts[day]=n;
    if(r.formulas&&r.formulas[day]){delete r.formulas[day];queue(r,'formula','',day);}
    tr.querySelector('.money-total').textContent=money(rowSum(r));
-   queue(r,'amount',n,day);
+   td.classList.toggle('has-amount',!!n);queue(r,'amount',n,day);
    updateHrRestaff(r,day,n);
  };
  v.onblur=()=>{
@@ -668,14 +828,21 @@ function makeRow(r){const tr=document.createElement('tr');tr.dataset.rowId=r.id;
        v.style.background='';v.title='Формула: '+source;
        v.value=fmt.format(truncateToKopecks(n));
        tr.querySelector('.money-total').textContent=money(rowSum(r));
-       queue(r,'amount',n,day);queue(r,'formula',source,day);updateHrRestaff(r,day,n);
+       td.classList.toggle('has-amount',!!n);queue(r,'amount',n,day);queue(r,'formula',source,day);updateHrRestaff(r,day,n);
      }catch(e){v.style.background='#fff0f0';v.title='Ошибка формулы: '+e.message;status('Ошибка формулы: '+e.message,true);}
      return;
    }
    const x=parseMoney(v.value);
    if(x!==null)v.value=x===''?'':fmt.format(truncateToKopecks(x));
  };
- td.appendChild(v);updateAmountNoteMarker(td,r,day);td.oncontextmenu=e=>showCommentMenu(e,r,day,td);tr.appendChild(td);}
+ td.appendChild(v);
+ const note=document.createElement('button');note.type='button';note.className='note-icon';
+ note.tabIndex=-1;
+ v.onkeydown=event=>{
+  if(event.key==='F10'&&event.shiftKey){event.preventDefault();openAmountNote(r,day,td);}
+ };
+ note.onclick=()=>openAmountNote(r,day,td);
+ td.appendChild(note);updateAmountNoteMarker(td,r,day);td.oncontextmenu=e=>showCommentMenu(e,r,day,td);tr.appendChild(td);}
  const total=document.createElement('td');total.className='money-total';total.textContent=money(rowSum(r));tr.appendChild(total);
  const act=document.createElement('td');act.className='actioncell';const del=document.createElement('button');del.className='delete-row';del.title='Удалить строку из выбранного месяца';del.textContent='🗑 Удалить';del.disabled=!canEdit();del.onclick=()=>removeRow(r);act.appendChild(del);tr.appendChild(act);
  return tr;}
@@ -708,36 +875,55 @@ function renderCategoryOptions(){
    target.appendChild(btn);
  });
 }
+const saveWaiters=new Set();
+let editRevision=0;
+function waitForBudgetSave(){
+ if(!saving&&!pending.size)return Promise.resolve();
+ return new Promise((resolve,reject)=>{
+  saveWaiters.add({resolve,reject});
+  if(!saving)flush();
+ });
+}
+function finishBudgetWait(error){
+ for(const waiter of saveWaiters)error?waiter.reject(error):waiter.resolve();
+ saveWaiters.clear();
+}
 function queue(row,field,value,day,noteAction,categoryType){
+ editRevision++;
  const key=row.id+'|'+field+'|'+(day||'')+(field==='note'&&noteAction==='append'?'|'+genId():'');
  pending.set(key,{rowId:row.id,department:row.department,field,value,day:day||undefined,noteAction:noteAction||undefined,categoryType:categoryType||undefined});
- saveError=false;status('Ожидает автосохранения…');
+ saveError=false;status(saving?'Сохраняем…':'Есть изменения · сохраняем…');
  clearTimeout(timer);timer=setTimeout(flush,field==='description'?850:420);
 }
 function flush(){
  clearTimeout(timer);if(saving||!pending.size)return;
- const batch=[...pending.entries()],savingKey=monthKey;
- pending.clear();saving=true;status('Сохраняется…');
+ const batch=[...pending.entries()].slice(0,150),savingKey=monthKey;
+ for(const [key] of batch)pending.delete(key);
+ saving=true;saveError=false;status('Сохраняем…');
  call('wlPatchChanges',savingKey,batch.map(x=>x[1])).then(()=>{
   saving=false;saveRetries=0;saveError=false;
   const savedIds=new Set(batch.map(x=>String(x[1].rowId)));
   rows.forEach(r=>{if(savedIds.has(String(r.id)))r._persisted=true;});
-  if(savingKey===monthKey)refreshCurrentCachedMonth();bddsData=null;
-  renderDeptSummary();if(activeTab==='ЦФО')renderSummary();
-  if(boot.user.admin&&batch.some(x=>x[1].field==='description'))refreshReviewCount();
-  if(pending.size){status('Ещё есть изменения…');flush();}
-  else {status('Сохранено ✓');if(queuedMonth){const next=queuedMonth;queuedMonth=null;changeMonth(next);}}
- }).catch(e=>{
+  try{
+   if(savingKey===monthKey)refreshCurrentCachedMonth();
+   bddsData=null;renderDeptSummary();
+   if(activeTab==='ЦФО')renderSummary();
+   if(activeTab==='БДДС'&&!pending.size)renderBdds(true);
+  if(boot.user.admin&&batch.some(x=>x[1].field==='description'))refreshReviewCount();}catch(e){showError(e);}
+  if(pending.size){flush();}
+  else {status('Сохранено ✓');finishBudgetWait();if(queuedMonth){const next=queuedMonth;queuedMonth=null;changeMonth(next);}}
+ },e=>{
   saving=false;
-  for(const [k,p] of batch)if(!pending.has(k))pending.set(k,p);
+  pending=new Map([...batch,...pending]);
   const msg=String((e&&e.message)||e);
   if(msg.includes('SERVER_BUSY_RETRY')){
     saveRetries++;
     const delay=Math.min(5000,300*Math.pow(2,Math.min(saveRetries,4)))+Math.floor(Math.random()*250);
-    status('Сервер занят. Изменения сохранены на экране, повтор через '+Math.ceil(delay/1000)+' сек…');
+    status('Сервер занят. Повторим сохранение через '+Math.ceil(delay/1000)+' сек…');
     clearTimeout(timer);timer=setTimeout(flush,delay);
   }else{
-    saveError=true;status('Ошибка сохранения: '+msg+' — нажмите для повтора',true);
+    saveError=true;saveRetries=0;queuedMonth=null;status('Не сохранено · '+msg,true);
+    finishBudgetWait(Error('Выгрузка отменена. Сначала сохраните изменения кнопкой «Повторить».'));
   }
  });
 }
@@ -830,7 +1016,7 @@ function loadReviews(){
      select.value=selectedType+'|'+item.category;select.disabled=item.monthClosed;line.appendChild(select);
      const button=document.createElement('button');button.className='btn primary small';button.textContent='✓ Подтвердить';button.disabled=item.monthClosed||!select.value;
      select.onchange=()=>{button.disabled=item.monthClosed||!select.value;};
-     button.onclick=()=>{if(saving||pending.size){alert('Дождитесь завершения автосохранения');return;}button.disabled=true;call('wlReviewResolve',item.key,item.id,select.value.slice(select.value.indexOf('|')+1),select.value.split('|')[0]).then(()=>{loadReviews();if(monthKey===item.key)loadMonth();}).catch(e=>{button.disabled=false;showError(e);});};line.appendChild(button);card.appendChild(line);root.appendChild(card);
+     button.onclick=()=>{if(saving||pending.size){alert('Дождитесь завершения автосохранения');return;}button.disabled=true;call('wlReviewResolve',item.key,item.id,select.value.slice(select.value.indexOf('|')+1),select.value.split('|')[0]).then(()=>{loadReviews();if(monthKey===item.key)loadMonth();}).catch(e=>{button.disabled=false;showError(e);});};line.appendChild(button);card.appendChild(line);if(item.monthClosed){const note=document.createElement('p');note.className='subtle';note.textContent='Подтверждение недоступно: для проверки откройте '+monthLabel(item.key)+', а после проверки снова закройте месяц.';card.appendChild(note);}root.appendChild(card);
    });
  }).catch(e=>{$('reviewStatus').textContent='Ошибка: '+(e.message||e);});
 }
@@ -927,7 +1113,20 @@ function ftCheck(){
   });table.appendChild(body);root.appendChild(table);updateFinTabloApprovalCount();
  }).catch(e=>{$('ftPreview').textContent='Проверка не выполнена: '+(e.message||e);}).finally(()=>b.disabled=false);
 }
-function ftBudgetPreview(){ftBudgetState=null;$('ftBudgetSend').disabled=true;const month=$('ftBudgetMonth').value;if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)){alert('Выберите месяц');return;}const button=$('ftBudgetPreview'),root=$('ftBudgetResult');button.disabled=true;root.textContent='Сравниваем план с ФинТабло…';call('wlFinTabloBudgetPreview',month).then(data=>{root.innerHTML='';const summary=document.createElement('p');summary.textContent='План нашего бюджета: '+data.rows.length+' статей. В ФинТабло найдено записей за месяц: '+data.remoteCount+'. Сравнение только для чтения.';root.appendChild(summary);if(data.warnings.length){const p=document.createElement('p');p.style.color='#a56812';p.textContent='Требуют проверки: '+data.warnings.join('; ');root.appendChild(p);}if(!data.rows.length)return;const table=document.createElement('table');table.className='ft-review';table.innerHTML='<thead><tr><th>Статья</th><th>Тип</th><th>Наш план</th><th>План ФинТабло</th><th>Результат</th></tr></thead>';const tbody=document.createElement('tbody');data.rows.forEach(item=>{const tr=document.createElement('tr');[item.name,item.type==='income'?'Поступление':'Списание',money(item.amount),item.remoteAmount==null?'—':money(item.remoteAmount),item.status].forEach(text=>{const td=document.createElement('td');td.textContent=text;tr.appendChild(td);});tbody.appendChild(tr);});table.appendChild(tbody);root.appendChild(table);ftBudgetState=data;const blocked=data.warnings.length||data.rows.some(r=>!r.action||r.action==='blocked'),count=data.rows.filter(r=>r.action==='create').length;$('ftBudgetSend').disabled=!!blocked||!count;const note=document.createElement('p');note.textContent=blocked?'Отправка недоступна: исправьте перечисленные неоднозначности и повторите сверку.':count?'Будет создано записей: '+count+'. Совпадающие записи будут пропущены.':'Новых записей для отправки нет.';root.appendChild(note);}).catch(e=>{root.textContent='Не удалось выполнить сверку: '+(e.message||e);}).finally(()=>{button.disabled=false;});}
+function ftBudgetPreview(){
+ ftBudgetState=null;$('ftBudgetSend').disabled=true;const month=$('ftBudgetMonth').value;
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)){alert('Выберите месяц');return;}
+ const run=++ftBudgetPreviewRun,button=$('ftBudgetPreview'),root=$('ftBudgetResult'),current=()=>run===ftBudgetPreviewRun&&$('ftBudgetMonth').value===month;
+ button.disabled=true;root.textContent='Сравниваем план за '+monthLabel(month)+' с ФинТабло…';
+ call('wlFinTabloBudgetPreview',month).then(data=>{
+  if(!current())return;root.innerHTML='';const summary=document.createElement('p');
+  summary.textContent='Сверка за '+monthLabel(month)+': в бюджете '+data.rows.length+' статей, в ФинТабло '+data.remoteCount+' записей. Сравнение только для чтения.';root.appendChild(summary);
+  if(data.warnings.length){const p=document.createElement('p');p.style.color='#a56812';p.textContent='Требуют проверки: '+data.warnings.join('; ');root.appendChild(p);}
+  if(!data.rows.length){const p=document.createElement('p');p.textContent=data.warnings.length?'Отправка недоступна: проверьте замечания выше и повторите сверку.':'Отправка недоступна: за этот месяц не найдено сумм по статьям. Проверьте бюджет отделов.';root.appendChild(p);return;}
+  const table=document.createElement('table');table.className='ft-review';table.innerHTML='<thead><tr><th>Статья</th><th>Тип</th><th>Наш план</th><th>План ФинТабло</th><th>Результат</th></tr></thead>';const tbody=document.createElement('tbody');data.rows.forEach(item=>{const tr=document.createElement('tr');[item.name,item.type==='income'?'Поступление':'Списание',money(item.amount),item.remoteAmount==null?'—':money(item.remoteAmount),item.status].forEach(text=>{const td=document.createElement('td');td.textContent=text;tr.appendChild(td);});tbody.appendChild(tr);});table.appendChild(tbody);root.appendChild(table);
+  ftBudgetState=data;const blocked=data.warnings.length||data.rows.some(r=>!r.action||r.action==='blocked'),count=data.rows.filter(r=>r.action==='create').length;$('ftBudgetSend').disabled=!!blocked||!count;const note=document.createElement('p');note.textContent=blocked?'Отправка недоступна: исправьте перечисленные неоднозначности и повторите сверку.':count?'Будет создано записей: '+count+'. Совпадающие записи будут пропущены.':'Новых записей для отправки нет.';root.appendChild(note);
+ }).catch(e=>{if(current())root.textContent='Не удалось выполнить сверку за '+monthLabel(month)+': '+(e.message||e);}).finally(()=>{if(current())button.disabled=false;});
+}
 function ftBudgetSend(){
  const state=ftBudgetState;if(!state||state.month!==$('ftBudgetMonth').value)return;
  const count=state.rows.filter(r=>r.action==='create').length;
@@ -982,8 +1181,32 @@ function enableYearArchive(){
  const b=$('enableAnnualArchive');b.disabled=true;
  call('wlEnableAnnualArchive').then(()=>{$('yearArchiveStatus').textContent='Автоархивирование включено ✓';showYearArchives();}).catch(e=>{$('yearArchiveStatus').textContent='Ошибка: '+(e.message||e);}).finally(()=>b.disabled=false);
 }
+function wireReportMenus(){
+ const menus=[...document.querySelectorAll('.report-menu')];
+ function closeOthers(keep){
+  for(const menu of menus)if(menu!==keep)menu.open=false;
+ }
+ for(const menu of menus)menu.addEventListener('toggle',()=>{
+  if(!menu.open)return;
+  closeOthers(menu);
+  const panel=menu.querySelector('div');
+  panel.style.left='auto';
+  const box=panel.getBoundingClientRect();
+  if(box.left<16)panel.style.left=(16-menu.getBoundingClientRect().left)+'px';
+ });
+ document.addEventListener('click',event=>{
+  const menu=event.target.closest('.report-menu');
+  closeOthers(event.target.closest('button')?null:menu);
+ });
+ document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return;
+  const menu=menus.find(m=>m.open);
+  if(menu){menu.open=false;menu.querySelector('summary').focus();}
+ });
+}
 function wire(){
- $('ftBudgetMonth').value=monthKey||'';$('ftBudgetPreview').onclick=ftBudgetPreview;$('ftBudgetMonth').onchange=()=>{ftBudgetState=null;$('ftBudgetSend').disabled=true;};$('ftBudgetSend').onclick=ftBudgetSend;
+ wireReportMenus();
+ $('ftBudgetMonth').value=monthKey||'';$('ftBudgetPreview').onclick=ftBudgetPreview;$('ftBudgetMonth').onchange=()=>{ftBudgetPreviewRun++;ftBudgetState=null;$('ftBudgetSend').disabled=true;$('ftBudgetPreview').disabled=false;$('ftBudgetResult').textContent='Месяц изменён. Чтобы отправить план, выполните сравнение заново.';};$('ftBudgetSend').onclick=ftBudgetSend;
  $('yearArchiveButton').onclick=()=>yearArchiveAction();
  $('enableAnnualArchive').onclick=()=>enableYearArchive();
   $('yearCloseButton').onclick=()=>yearAction('close');
@@ -993,7 +1216,7 @@ function wire(){
  $('ftCheck').onclick=ftCheck;$('ftApply').onclick=ftApply;
  $('downloadExcelTemplate').onclick=downloadExcelTemplate;
  $('exportDept').onclick=downloadDepartmentBudget;
- $('downloadCfoReport').onclick=()=>exportReport('cfo',false);$('saveCfoReport').onclick=()=>exportReport('cfo',true);
+ $('downloadCfoReport').onclick=()=>exportReport('cfo',false);$('saveCfoReport').onclick=()=>exportReport('cfo',true);$('saveCfoYear').onclick=saveCfoYear;
  $('downloadPlanReport').onclick=()=>exportReport('planfact',false);$('savePlanReport').onclick=()=>exportReport('planfact',true);
  $('amountNoteSave').onclick=()=>saveAmountNote($('amountNoteText').value);
  $('amountNoteRemove').onclick=()=>{if(confirm('Удалить все комментарии к этой сумме?'))saveAmountNote('',true);};
@@ -1005,7 +1228,7 @@ function wire(){
  document.addEventListener('click',e=>{if(commentMenuTarget&&!$('amountCommentMenu').contains(e.target))closeCommentMenu();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&noteTarget)closeAmountNote();if(e.key==='Escape'&&bddsCommentTarget)bddsCloseComment();});
  $('monthSelect').onchange=e=>changeMonth(e.target.value);$('prev').onclick=()=>shiftMonth(-1);$('next').onclick=()=>shiftMonth(1);$('addRow').onclick=addRow;
- $('departmentSelect').onchange=e=>{selectedRowIds.clear();dept=e.target.value;departmentOptions();renderRows();};$('saveStatus').onclick=()=>{if(saveError)flush();};
+ $('departmentSelect').onchange=e=>{selectedRowIds.clear();dept=e.target.value;departmentOptions();renderRows();};$('retrySave').onclick=()=>{if(saveError)flush();};
  $('deptExpensesBtn').onclick=()=>setDeptMode('expenses');$('deptSummaryBtn').onclick=()=>setDeptMode('summary');
  $('cfoFold').onclick=()=>{cfoCollapsed=!cfoCollapsed;renderSummary();};$('cfoFoldDepartments').onclick=()=>{cfoDepartmentsCollapsed=!cfoDepartmentsCollapsed;renderSummary();};$('bddsFold').onclick=()=>{bddsCollapsed=!bddsCollapsed;renderBddsView();};$('bddsRefresh').onclick=()=>{bddsData=null;renderBdds(true);};$('bddsYearSelect').onchange=()=>{bddsYear=$('bddsYearSelect').value;bddsExpandedMonths=new Set(monthKey.startsWith(bddsYear)?[monthKey]:[]);renderBdds();};
  $('bddsFoldMonths').onclick=()=>{const d=[...document.querySelectorAll('#bddsCombinedHead [data-expand-month]')].map(x=>x.dataset.expandMonth);bddsExpandedMonths=d.length&&d.every(m=>bddsExpandedMonths.has(m))?new Set():new Set(d);renderBddsView();if(bddsHistoryMode)renderBddsHistory();};
@@ -1213,7 +1436,8 @@ function renderSummary(){
  const filtered=rows.filter(r=>deps.includes(r.department));
  const all=grouped(filtered.filter(r=>String(r.category||'').trim()),true),list=all.filter(g=>!summaryText||g.name.toLocaleLowerCase('ru').includes(summaryText));
  const sections=groupedSections(list),monthly=summaryMode==='monthly';
- $('cfoFold').textContent=cfoCollapsed?'Развернуть статьи':'Свернуть статьи';$('cfoFoldDepartments').textContent=cfoDepartmentsCollapsed?'+ Отделы':'− Отделы';$('cfoFoldDepartments').disabled=summaryMode!=='monthly';
+ $('cfoFold').textContent=cfoCollapsed?'Развернуть статьи':'Свернуть статьи';$('cfoFoldDepartments').textContent=cfoDepartmentsCollapsed?'Развернуть отделы':'Свернуть отделы';
+ $('cfoViewLabel').textContent=monthly?(cfoDepartmentsCollapsed?'Вид · итоги':'Вид · по отделам'):'Вид · по дням';$('cfoFoldDepartments').disabled=summaryMode!=='monthly';
  $('summaryMonthly').classList.toggle('active',monthly);$('summaryDaily').classList.toggle('active',!monthly);
  const [year,month]=monthKey.split('-').map(Number),days=numDays(),showDepartments=monthly&&!cfoDepartmentsCollapsed,cols=monthly?(showDepartments?deps.length:0):days;
  let header='<tr><th class="catcol">Статья ДДС</th>';
@@ -1252,10 +1476,16 @@ function renderBdds(force){
  const years=[...new Set(months.map(m=>m.key.slice(0,4)))].filter(y=>!(boot.archivedYears||[]).includes(y)).sort();
  const select=$('bddsYearSelect');if(!bddsYear||!years.includes(bddsYear))bddsYear=years.includes(monthKey.slice(0,4))?monthKey.slice(0,4):years[0]||'';
  select.innerHTML=years.map(y=>'<option value="'+y+'">'+y+'</option>').join('');select.value=bddsYear;
- if(!bddsYear){$('bddsStatus').textContent='Нет текущих лет БДДС';$('bddsHead').innerHTML='';$('bddsBody').innerHTML='';return;}
+ if(!bddsYear){$('bddsUnclassified').classList.add('hidden');$('bddsCombinedHead').innerHTML='';$('bddsCombinedBody').innerHTML='';$('bddsStatus').textContent='Нет текущих лет БДДС';$('bddsHead').innerHTML='';$('bddsBody').innerHTML='';return;}
+ if(!bddsData||bddsData.year!==bddsYear){
+  $('bddsUnclassified').classList.add('hidden');
+  $('bddsUnclassified').open=false;
+  $('bddsCombinedHead').innerHTML='';$('bddsCombinedBody').innerHTML='';
+  $('bddsHead').innerHTML='';$('bddsBody').innerHTML='';
+ }
  bddsHistoryMode=bddsYear==='2026'&&boot.user.admin;bddsHistoryControls();
  if(bddsHistoryMode){const requested=bddsYear;if(bddsHistoryData&&!force)renderBddsHistory();else call('wlBddsHistorical2026').then(data=>{bddsHistoryData=data;if(bddsHistoryMode&&bddsYear===requested){if(bddsData&&bddsData.year===requested)renderBddsView();renderBddsHistory();}}).catch(e=>{$('bddsHistoryBody').innerHTML='<tr><td>Не удалось загрузить исторический БДДС: '+esc(e.message||e)+'</td></tr>';});}
- bddsRestoreSavedFacts(bddsYear);
+ bddsRestoreSavedFacts(bddsYear,force);
  if(bddsData&&bddsData.year===bddsYear&&!force){renderBddsView();if(Date.now()-bddsPlanLoadedAt<15000)return;}
  const year=bddsYear;$('bddsStatus').textContent='Загружаем '+year+' год…';
  call('wlGetBddsPlan',year).then(res=>{if(bddsYear!==year)return;bddsData=res;bddsPlanLoadedAt=Date.now();renderBddsView();if(bddsHistoryMode)renderBddsHistory();}).catch(e=>{$('bddsStatus').textContent='Ошибка: '+(e.message||e);});
@@ -1287,6 +1517,7 @@ function bddsCombineTables(){
  body.innerHTML='';cr.forEach(r=>{const tr=r.cloneNode(false),old=historic.get(r);tr.appendChild(r.cells[0].cloneNode(true));if(old)[...old.cells].slice(1).forEach(c=>tr.appendChild(c.cloneNode(true)));else blank(tr,hcols,history&&history.head.rows[1].cells);[...r.cells].slice(1).forEach(c=>tr.appendChild(c.cloneNode(true)));body.appendChild(tr)});
  const unmatched=hr.filter(r=>!matchedHistory.has(r));if(unmatched.length){const band=document.createElement('tr'),td=document.createElement('td');td.className='catcol';td.textContent='Только в историческом БДДС';band.className='bdds-section';band.appendChild(td);blank(band,hcols+ccols,[...(history?history.head.rows[1].cells:[]),...currentHead.rows[1].cells]);body.appendChild(band);unmatched.forEach(r=>{const tr=r.cloneNode(true);blank(tr,ccols,currentHead.rows[1].cells);body.appendChild(tr)})}
  const months=[...head.querySelectorAll('[data-expand-month]')].map(x=>x.dataset.expandMonth);$('bddsFoldMonths').textContent=months.length&&months.every(m=>bddsExpandedMonths.has(m))?'Свернуть месяцы':'Развернуть месяцы';
+ if($('bddsUnclassified'))bddsFactIndicators(head);
  if(bddsFocusTarget){const button=[...head.querySelectorAll('[data-expand-month]')].find(x=>x.dataset.expandMonth===bddsFocusTarget);if(button){const scroll=$('bddsCombinedView'),label=head.querySelector('.catcol'),box=button.getBoundingClientRect(),parent=scroll.getBoundingClientRect();scroll.scrollLeft+=box.left-parent.left-(label?label.getBoundingClientRect().width:0);bddsFocusTarget='';}}
 }
 function bddsDscr(items,month,field){const val=r=>Number((r[field]||{})[month])||0,operating=items.filter(r=>r.activity==='operating').reduce((sum,r)=>sum+(r.type==='income'?1:-1)*val(r),0),debt=items.filter(r=>r.type==='expense'&&['выплата тела кредита','проценты по кредиту'].includes(String(r.category||'').toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ').trim())).reduce((sum,r)=>sum+val(r),0);return debt?operating/debt:null;}
@@ -1295,8 +1526,8 @@ function bddsEditFund(month,field){if(!boot.user.admin)return;const old=((bddsDa
 function renderBddsView(){
  if(!bddsData||bddsYear!==bddsData.year)return;
  const plan=bddsData.articles||[],fact=bddsFactData&&bddsFactData.year===bddsYear?bddsFactData.articles||[]:[],hasFact=!!(bddsFactData&&bddsFactData.year===bddsYear),factMonths=new Set(hasFact?bddsFactData.loadedMonths||[]:[]);
- const dates=[...new Set([...(bddsData.months||[]),...(monthKey.startsWith(bddsYear)?[monthKey]:[]),...fact.flatMap(r=>Object.keys(r.byMonth||{}).filter(m=>m.startsWith(bddsYear)))])].filter(m=>bddsYear!=='2026'||m>='2026-11').sort();
- const unlistedFact=fact.filter(r=>!((r.type==='income'?dict.incomeCategories:dict.categories)||[]).some(x=>String(x).toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ').trim()===String(r.category||'').toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ').trim()));const combined=new Map();plan.forEach(r=>combined.set(r.id,{...r,byMonth:r.byMonth||{},factByMonth:{}}));if(bddsYear==='2026'&&bddsHistoryData){let type='income';for(const row of bddsHistoryData.rows){const name=String(row.label||'').trim(),norm=name.toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ');if(norm==='поступления'){type='income';continue;}if(norm==='выплаты'||norm==='списания'){type='expense';continue;}const names=type==='income'?dict.incomeCategories:dict.categories;if(!(names||[]).some(x=>String(x).toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ').trim()===norm))continue;const id=type+'|'+norm;if(!combined.has(id)){const meta=cfoGroupMeta({name,type});combined.set(id,{id,category:name,type,activity:meta.activity,group:meta.group,byMonth:{},factByMonth:{}});}}}
+ const dates=[...new Set([...(bddsData.months||[]),...factMonths,...(monthKey.startsWith(bddsYear)?[monthKey]:[]),...fact.flatMap(r=>Object.keys(r.byMonth||{}).filter(m=>m.startsWith(bddsYear)))])].filter(m=>bddsYear!=='2026'||m>='2026-11').sort();
+ const combined=new Map();plan.forEach(r=>combined.set(r.id,{...r,byMonth:r.byMonth||{},factByMonth:{}}));if(bddsYear==='2026'&&bddsHistoryData){let type='income';for(const row of bddsHistoryData.rows){const name=String(row.label||'').trim(),norm=name.toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ');if(norm==='поступления'){type='income';continue;}if(norm==='выплаты'||norm==='списания'){type='expense';continue;}const names=type==='income'?dict.incomeCategories:dict.categories;if(!(names||[]).some(x=>String(x).toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ').trim()===norm))continue;const id=type+'|'+norm;if(!combined.has(id)){const meta=cfoGroupMeta({name,type});combined.set(id,{id,category:name,type,activity:meta.activity,group:meta.group,byMonth:{},factByMonth:{}});}}}
  fact.forEach(r=>{const names=r.type==='income'?dict.incomeCategories:dict.categories;if(!(names||[]).some(x=>String(x).toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ').trim()===String(r.category||'').toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ').trim()))return;const old=combined.get(r.id);if(old)old.factByMonth=r.byMonth||{};else{const meta=cfoGroupMeta({name:r.category,type:r.type});combined.set(r.id,{...r,activity:meta.activity,group:meta.group,byMonth:{},factByMonth:r.byMonth||{}});}});
  const items=[...combined.values()],num=(n)=>Math.abs(Number(n)||0)<0.005?'—':money(n),aggregate=(list,field)=>Object.fromEntries(dates.map(m=>[m,list.reduce((v,r)=>v+(Number((r[field]||{})[m])||0),0)]));
  const cell=(p,f,commentKey)=>{
@@ -1373,26 +1604,104 @@ function bddsApplyFactSnapshot(res){
  previous.articles.forEach(r=>{const x={...r,byMonth:{...r.byMonth}};delete x.byMonth[month];merged.set(r.id,x);});
  res.articles.forEach(r=>{const old=merged.get(r.id);if(old)old.byMonth={...old.byMonth,...r.byMonth};else merged.set(r.id,{...r,byMonth:{...r.byMonth}});});
  const departmentFacts={...(previous.departmentFacts||{}),[month]:Object.fromEntries(res.articles.map(r=>[r.id,r]))},matchedDepartments={...(previous.matchedDepartments||{}),[month]:res.matchedDepartments||[]};
- bddsFactData={year,articles:[...merged.values()],loadedMonths:[...new Set([...previous.loadedMonths,month])],departmentFacts,matchedDepartments};
+ const sources={...previous.sources,[month]:{at:res.loadedAt||'',coverage:res.coverage||null,
+  legacy:Array.isArray(res.unclassified)?res.unclassified:null}};
+ bddsFactData={year,articles:[...merged.values()],loadedMonths:[...new Set([...previous.loadedMonths,month])],departmentFacts,matchedDepartments,sources};
 }
-function bddsRestoreSavedFacts(year){
- if(!boot.user.admin||bddsSavedYears[year]==='loading'||bddsSavedYears[year]==='loaded'&&bddsFactData&&bddsFactData.year===year)return;bddsSavedYears[year]='loading';
- call('wlBddsSavedFacts',year).then(reports=>{bddsSavedYears[year]='loaded';if(bddsYear!==year){delete bddsSavedYears[year];return;}if(bddsFactData&&bddsFactData.year!==year)bddsFactData=null;for(const report of reports)if(!(bddsFactData&&bddsFactData.loadedMonths.includes(report.month)))bddsApplyFactSnapshot(report);if(reports.length){const month=reports[reports.length-1].month;bddsExpandedMonths.add(month);bddsFocusTarget=month;$('bddsFactMonth').value=month;if(bddsData&&bddsData.year===year){renderBddsView();if(bddsHistoryMode)renderBddsHistory();}}}).catch(e=>{delete bddsSavedYears[year];$('bddsStatus').textContent='Не удалось открыть сохранённый факт: '+e.message;});
+function bddsRestoreSavedFacts(year,force){
+ if(!boot.user.admin||bddsSavedYears[year]==='loading'||!force&&bddsSavedYears[year]==='loaded'&&bddsFactData&&bddsFactData.year===year)return;
+ bddsSavedYears[year]='loading';
+ const atStart=bddsFactData;
+ call('wlBddsSavedFacts',year).then(reports=>{
+  if(bddsYear!==year){delete bddsSavedYears[year];return;}
+  bddsSavedYears[year]='loaded';
+  const concurrent=bddsFactData!==atStart&&bddsFactData&&bddsFactData.year===year;
+  if(!concurrent)bddsFactData=null;
+  for(const report of reports){
+   if(concurrent&&bddsFactData.sources[report.month]!==atStart?.sources?.[report.month]&&bddsFactData.sources[report.month])continue;
+   bddsApplyFactSnapshot(report);
+  }
+  if(reports.length&&!concurrent&&!force){
+   const month=reports[reports.length-1].month;bddsExpandedMonths.add(month);
+   bddsFocusTarget=month;$('bddsFactMonth').value=month;
+  }
+  if(bddsData&&bddsData.year===year){renderBddsView();if(bddsHistoryMode)renderBddsHistory();}
+ }).catch(e=>{
+  bddsSavedYears[year]='error';
+  if(year===bddsYear){
+   if(bddsData&&bddsData.year===year)renderBddsView();
+   $('bddsStatus').textContent='Не удалось обновить сохранённый факт. '+e.message;
+  }
+ });
 }
 function bddsLoadFact(){
  const month=$('bddsFactMonth').value;if(!boot.user.admin||!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||!month.startsWith(bddsYear+'-')){alert('Выберите месяц выбранного года');return;}
  const now=new Date(),currentMonth=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');if(month>=currentMonth){alert('Месяц ещё не завершился. План-факт будет доступен после окончания месяца.');return;}
- const year=bddsYear;$('bddsFetchFact').disabled=true;$('bddsStatus').textContent='Чтение отчёта ФинТабло…';
+ const year=bddsYear;$('bddsFetchFact').disabled=true;$('bddsStatus').textContent='Загружаем факт и проверяем распределение платежей…';
  call('wlBddsFetchFact',year,month).then(res=>{
-  if(year!==bddsYear)return;
+  if(year!==bddsYear){delete bddsSavedYears[year];return;}
+  if(bddsSavedYears[year]==='error')delete bddsSavedYears[year];
   bddsApplyFactSnapshot(res);bddsExpandedMonths.add(month);bddsFocusTarget=month;renderBddsView();if(bddsHistoryMode)renderBddsHistory();
   
- }).catch(e=>{$('bddsStatus').textContent='Не удалось получить факт: '+e.message;}).finally(()=>{$('bddsFetchFact').disabled=false;});
+ }).catch(e=>{if(year===bddsYear)$('bddsStatus').textContent='Не удалось получить факт: '+e.message;}).finally(()=>{$('bddsFetchFact').disabled=false;});
 }
-function bddsShowUnclassified(month,items){
- const panel=$('bddsUnclassified');panel.classList.toggle('hidden',!items.length);panel.open=false;if(!items.length)return;
- $('bddsUnclassifiedTitle').textContent='Операции для проверки · '+monthLabel(month)+' · '+items.length;
- $('bddsUnclassifiedBody').innerHTML=items.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.type==='income'?'Поступление':'Списание')+'</td><td class="num">'+esc(money(r.amount))+'</td><td>'+esc(r.description||'—')+'</td><td>'+esc(r.categoryId?'Статья не найдена в справочнике ('+r.categoryId+')':'Статья не указана')+'</td><td>'+esc(r.id||'—')+'</td></tr>').join('');
+function bddsCheckSummary(source,articles,dictionary){
+ const norm=s=>String(s||'').toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ').trim();
+ const known={income:new Set((dictionary.incomeCategories||[]).map(norm)),expense:new Set((dictionary.categories||[]).map(norm))};
+ const missing=articles.filter(a=>!known[a.type]?.has(norm(a.category)));
+ const ids=missing.map(a=>a.id).sort(),audit=source.coverage;
+ const current=audit&&JSON.stringify(ids)===JSON.stringify(audit.missingIds)&&Number.isSafeInteger(audit.excludedCount)&&audit.excludedCount>=0;
+ const count=current?audit.excludedCount:source.legacy&&!ids.length?source.legacy.length:null;
+ return {missing,count,blank:current?audit.withoutCategory:0};
+}
+function factStamp(value){
+ const date=new Date(value);
+ if(!value||!Number.isFinite(date.getTime()))return 'Факт · дата неизвестна';
+ return date.toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',','');
+}
+function bddsFactIndicators(head){
+ const panel=$('bddsUnclassified'),list=$('bddsUnclassifiedBody');
+ if(!boot.user.admin){panel.classList.add('hidden');return;}
+ const data=bddsFactData?.year===bddsYear?bddsFactData:null,issues=[];
+ let total=0,unknown=0;
+ const state=bddsSavedYears[bddsYear];
+ head.querySelectorAll('[data-expand-month]').forEach(button=>{
+  const month=button.dataset.expandMonth,source=data?.sources?.[month],cell=button.parentElement;
+  // Preserve the plain month title when exporting the table to Excel.
+  cell.dataset.bddsLabel=encodeURIComponent(button.textContent);
+  const stamp=document.createElement('span');
+  stamp.className='fact-stamp';
+  if(source){
+   const stats=bddsCheckSummary(source,Object.values(data.departmentFacts[month]),dict);
+   const warning=stats.count===null||stats.count>0||stats.missing.length>0;
+   stamp.textContent=factStamp(source.at);
+   stamp.title='Последняя загрузка факта · московское время';
+   if(warning){
+    stamp.classList.add('fact-warning');
+    const label=stats.count===null?'Число операций не проверено':'Вне отчёта · '+stats.count;
+    const badge=document.createElement('span');badge.className='fact-stamp fact-warning';
+    badge.textContent=stats.count===null?'Нужна проверка':label;
+    button.appendChild(badge);
+    if(stats.count===null)unknown++;else total+=stats.count;
+    const reasons=[];
+    if(stats.blank)reasons.push('без статьи полностью или частично — '+stats.blank);
+    if(stats.missing.length)reasons.push('нет в справочнике бюджета — '+stats.missing.map(a=>a.category).join(', '));
+    if(source.legacy?.length)reasons.push(source.legacy.map(x=>[x.date,x.description,x.id].filter(Boolean).join(' · ')).join(', '));
+    issues.push(monthLabel(month)+' · '+label+(reasons.length?' · '+reasons.join('. '):''));
+   }
+  }else{
+   stamp.textContent=state==='loading'?'Проверяем факт…':state==='error'?'Ошибка чтения':month<'2026-11'?'Архивная таблица':'Факт не загружен';
+  }
+  button.appendChild(stamp);
+ });
+ if(state==='error')issues.unshift('Не удалось обновить данные. Показан последний доступный факт.');
+ panel.classList.toggle('hidden',!issues.length);
+ if(!issues.length){panel.open=false;list.replaceChildren();return;}
+ const labels=['Проверить факт'];
+ if(total)labels.push('вне отчёта '+(unknown?'не менее ':'')+total+' оп.');
+ if(unknown)labels.push('без проверки за '+unknown+' мес.');
+ $('bddsUnclassifiedTitle').textContent=labels.join(' · ');
+ list.replaceChildren(...issues.map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));
 }
 /** Читает лист «Импорт» обычного XLSX локально, без загрузки Excel в сторонние сервисы. */
 async function readXlsxImportSheet(buffer){

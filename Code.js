@@ -1143,7 +1143,10 @@ function wlReportExportData_(kind,period){
  const ss=wlStore_(),user=wlAdmin_(ss);
  if(kind==='cfo'){
   const month=wlKey_(period);wlRequireTab_(user,'ЦФО',false);
-  return {kind,boot:wlBoot_(),month:wlGetMonth_(month),funds:wlCfoGetFunds_(month)};
+  const boot=wlBoot_(),data=wlGetMonth_(month);
+  // A roll-up needs only dated amounts, category, direction and department.
+  data.rows=data.rows.map(({department,category,cashFlowType,amounts})=>({department,category,cashFlowType,amounts}));
+  return {kind,boot,month:data,funds:wlCfoGetFunds_(month)};
  }
  if(kind==='planfact'){
   const year=String(period||'');if(!/^\d{4}$/.test(year))throw Error('Неверный год');wlRequireTab_(user,'БДДС',false);
@@ -1266,5 +1269,8 @@ function wlBddsFetchFact_(year,requestedMonth){
  const token=PropertiesService.getScriptProperties().getProperty('WL_DDS_FINTABLO_API_TOKEN');if(!token)throw Error('Сначала сохраните ключ ФинТабло');
  const categories=wlFinTabloNormalize_(wlFinTabloFetch_()).candidates,grouping=wlBddsGrouping_(ss),report=wlFtReportClient_(token);
  const articles=wlFtReportArticles_(report(requestedMonth,'category'),categories,requestedMonth,grouping);
- const result={year,month:requestedMonth,articles,readOnly:true,loadedAt:new Date().toISOString()};wlBddsStoreFact_(ss,result);return result;
+ const result={year,month:requestedMonth,articles,readOnly:true,loadedAt:new Date().toISOString(),coverage:null};
+ try{result.coverage=wlFtCheckCoverage_(report,requestedMonth,articles,wlDictionaries_(ss,true));}
+ catch(_){console.log('WL_FACT coverage unavailable');}
+ wlBddsStoreFact_(ss,result);return result;
 }

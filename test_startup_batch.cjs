@@ -51,6 +51,21 @@ const pf=c.wlRpc(token,'wlReportExportData',['planfact','2026']);
 assert.equal(pf.timing.readMode,'batch');assert.equal(pf.plan.funds[month].end,456);
 assert.equal(pf.plan.comments[month+'|test'][0].text,'note');assert.equal(pf.facts[0].loadedAt,facts.loadedAt);
 assert.deepEqual(requested,[7,7,9]);assert.equal(c.wlStore_,original);
+tables[3][1][2]=JSON.stringify({id:'a',department:'HR',category:'Аренда',description:'Студия',
+ amounts:{1:25,2:50},notes:{1:{messages:[{text:'Первое',by:'Автор',email},{text:'Уточнение',by:'Отдел'}]}}});
+const annotated=c.wlRpc(token,'wlReportExportData',['cfo',month,true]).month.rows.find(r=>r.category==='Аренда');
+assert.equal(annotated.paymentNotes.length,2);
+assert.equal(annotated.paymentNotes[1].description,'Студия');
+assert.equal(annotated.paymentNotes[1].amount,50);
+assert.equal(annotated.paymentNotes[0].messages[1].text,'Уточнение');
+assert(!JSON.stringify(annotated).includes(email));assert(!('notes' in annotated));
+const planned=c.wlRpc(token,'wlReportExportData',['planfact','2026',true]).plan.articles[0];
+assert.deepEqual(planned.paymentNotes[month],annotated.paymentNotes);assert.equal(planned.byMonth[month],75);
+assert(!JSON.stringify(c.wlRpc(token,'wlReportExportData',['cfo',month,false])).includes('Студия'));
+assert(!JSON.stringify(c.wlRpc(token,'wlReportExportData',['planfact','2026','false'])).includes('Уточнение'));
+tables[0][1][1]='user';
+assert.throws(()=>c.wlRpc(token,'wlReportExportData',['cfo',month,true]),/администратор/);
+assert.deepEqual(requested.slice(3),[7,9,7,9,7]);
 c.Sheets.Spreadsheets.Values.batchGet=originalGet;
 tables[0]=[['Email'],[email]];assert.equal(read(),null); // Unmigrated ACL needs the writable regular service.
 assert.equal(c.wlTryStartupBatch_('bad',()=>assert.fail()),null);

@@ -1137,20 +1137,46 @@ function wlBddsFunds_(ss,year){
  sh.getRange(2,1,sh.getLastRow()-1,3).getValues().forEach(r=>{const m=wlMonthCellKey_(r[0],zone);if(!m||!m.startsWith(year+'-'))return;result[m]={begin:r[1]===''?null:Number(r[1]),end:r[2]===''?null:Number(r[2])};});return result;
 }
 function wlCfoGetFunds_(month){month=wlKey_(month);const ss=wlStore_(),u=wlAdmin_(ss);wlRequireTab_(u,'ЦФО',false);return wlBddsFunds_(ss,month.slice(0,4));}
+// Keep payment context with the message even when a report combines several rows.
+// No extra sheet read, private row metadata or separate e-mail field is needed.
+function wlExportPaymentNotes_(row,month){
+ const result=[],amounts=row.amounts||{},notes=row.notes||{},description=String(row.description||'').trim();
+ const days=new Set([...Object.keys(notes),...(description?Object.keys(amounts):[])]);
+ for(const day of days){
+  const d=Number(day);
+  if(!Number.isInteger(d)||d<1||d>31)continue;
+  const raw=notes[day]||[];
+  const thread=Array.isArray(raw)?raw:Array.isArray(raw.messages)?raw.messages:[raw];
+  const messages=[];
+  for(const item of thread){
+   if(!item)continue;
+   const text=String(typeof item==='string'?item:item.text||'').trim();
+   if(text)messages.push({text,by:String(item.by||item.email||''),at:String(item.at||'')});
+  }
+  if(messages.length||description&&Number(amounts[day]))result.push({month,day:d,department:row.department,amount:amounts[day]??null,description,messages});
+ }
+ return result;
+}
 /** Export uses fresh server-checked data, not an unverified browser snapshot. */
-function wlReportExportData_(kind,period){
+function wlReportExportData_(kind,period,includeNotes){
  return wlReadSnapshot_(()=>{
  const ss=wlStore_(),user=wlAdmin_(ss);
  if(kind==='cfo'){
   const month=wlKey_(period);wlRequireTab_(user,'ЦФО',false);
   const boot=wlBoot_(),data=wlGetMonth_(month);
-  // A roll-up needs only dated amounts, category, direction and department.
-  data.rows=data.rows.map(({department,category,cashFlowType,amounts})=>({department,category,cashFlowType,amounts}));
+  data.rows=data.rows.map(row=>{
+   const {department,category,cashFlowType,amounts}=row,summary={department,category,cashFlowType,amounts};
+   if(includeNotes===true&&category){
+    const notes=wlExportPaymentNotes_(row,month);
+    if(notes.length)summary.paymentNotes=notes;
+   }
+   return summary;
+  });
   return {kind,boot,month:data,funds:wlCfoGetFunds_(month)};
  }
  if(kind==='planfact'){
   const year=String(period||'');if(!/^\d{4}$/.test(year))throw Error('Неверный год');wlRequireTab_(user,'БДДС',false);
-  return {kind,boot:wlBoot_(),plan:wlGetBddsPlan_(year),facts:wlBddsSavedFacts_(year),history:year==='2026'?wlBddsHistorical2026_():null};
+  return {kind,boot:wlBoot_(),plan:wlGetBddsPlan_(year,includeNotes===true),facts:wlBddsSavedFacts_(year),history:year==='2026'?wlBddsHistorical2026_():null};
  }
  throw Error('Неизвестный отчёт');
  });
@@ -1188,7 +1214,7 @@ function wlBddsHistorical2026_(){
  const rows=shown.filter(row=>String(row[0]||'').trim()).map(row=>({label:String(row[0]),cells:months.map(m=>row.slice(m.index,m.index+5).map(x=>String(x||'')))}));
  return {months:months.map(m=>m.key),rows};
 }
-function wlGetBddsPlan_(year){
+function wlGetBddsPlan_(year,includeNotes){
  year=String(year||'');if(!/^\d{4}$/.test(year))throw Error('Неверный год');
  const ss=wlStore_(),u=wlUser_(ss);wlRequireTab_(u,'БДДС',false);
  if(!wlCanSeeBudgetYear_(u,year+'-01'))throw Error('Архив доступен только администратору');
@@ -1205,6 +1231,14 @@ function wlGetBddsPlan_(year){
   const normalized=wlBddsNormalize_(category),type=row.cashFlowType==='income'?'income':row.cashFlowType==='expense'?'expense':incomes.has(normalized)&&!expenses.has(normalized)?'income':'expense';
   const id=type+'|'+normalized,meta=wlBddsMeta_(type,category,grouping);
   const item=items.get(id)||{id,category,type,activity:meta.activity,group:meta.group,byMonth:{},byDepartment:{}};
+  if(includeNotes===true&&u.admin&&entry.key>='2026-11'){
+   const notes=wlExportPaymentNotes_(row,entry.key);
+   if(notes.length){
+    if(!item.paymentNotes)item.paymentNotes={};
+    if(!item.paymentNotes[entry.key])item.paymentNotes[entry.key]=[];
+    item.paymentNotes[entry.key].push(...notes);
+   }
+  }
   for(const value of Object.values(row.amounts||{})){
    const amount=Number(value);if(Number.isFinite(amount)){item.byMonth[entry.key]=(item.byMonth[entry.key]||0)+amount;const d=item.byDepartment[row.department]||(item.byDepartment[row.department]={});d[entry.key]=(d[entry.key]||0)+amount;}
   }

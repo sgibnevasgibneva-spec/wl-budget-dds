@@ -23,8 +23,9 @@ function wlYearReportRead_(file,month){
  }
  if(new Set(entries.map(e=>e.month)).size!==entries.length||entries.some((e,i)=>i&&e.month<entries[i-1].month))throw Error('Порядок месяцев в годовой таблице изменён. Сохранение остановлено.');
  const entry=entries.find(e=>e.month===month),snapshot=entry?sheet.getRange(1,entry.start,entry.height,entry.width):null;
- const token=wlFinTabloDigest_({file:file.getId(),entries,values:snapshot?snapshot.getValues():null,formulas:snapshot?snapshot.getFormulas():null,backgrounds:snapshot?snapshot.getBackgrounds():null});
- return {exists:true,monthExists:!!entry,token,entries,book,sheet,meta,url:book.getUrl()};
+ const notes=snapshot?snapshot.getNotes():[];
+ const token=wlFinTabloDigest_({file:file.getId(),entries,values:snapshot?snapshot.getValues():null,formulas:snapshot?snapshot.getFormulas():null,backgrounds:snapshot?snapshot.getBackgrounds():null,notes});
+ return {exists:true,monthExists:!!entry,token,entries,book,sheet,meta,notes,url:book.getUrl()};
 }
 function wlYearReportStatus_(month){
  month=wlYearReportAuthorize_(month);const found=wlYearReportFile_(month),state=wlYearReportRead_(found.file,month);
@@ -34,8 +35,26 @@ function wlYearReportPayload_(rows){
  if(!Array.isArray(rows)||!rows.length||rows.length>3000)throw Error('Недопустимый размер отчёта.');
  const kinds=['normal','header','section','group','total','warning'],width=Math.max(...rows.map(r=>Array.isArray(r.values)?r.values.length:0));
  if(width<2||width>250||rows.length*width>400000)throw Error('Недопустимая ширина отчёта.');
- const clean=rows.map(r=>{if(!r||!Array.isArray(r.values)||!kinds.includes(r.kind)||r.values.length>width)throw Error('Некорректная строка отчёта.');return {kind:r.kind,values:r.values.map(v=>{if(typeof v==='number'&&Number.isFinite(v))return v;if(typeof v==='string'&&v.length<=50000)return v;throw Error('Некорректное значение отчёта.');})};});
+ const clean=rows.map(r=>{
+  if(!r||!Array.isArray(r.values)||!kinds.includes(r.kind)||r.values.length>width)throw Error('Некорректная строка отчёта.');
+  const values=r.values.map(v=>{if(typeof v==='number'&&Number.isFinite(v))return v;if(typeof v==='string'&&v.length<=50000)return v;throw Error('Некорректное значение отчёта.');});
+  const notes=r.notes===undefined?[]:r.notes;
+  if(!Array.isArray(notes)||notes.length&&notes.length!==values.length||notes.some((n,i)=>typeof n!=='string'||n.length>50000||n&&(r.kind!=='normal'||i===0||typeof values[i]!=='number')))throw Error('Некорректное примечание к сумме.');
+  return {kind:r.kind,values,notes};
+ });
  return {rows:clean,width};
+}
+/** Update just the exported block of a cell note. User notes and Google comment threads are separate. */
+function wlYearPaymentNote_(month,existing,details){
+ const start='БДДС · '+wlYearReportMonthLabel_(month)+'\n',end='\n────────';
+ let manual=existing||'';
+ if(manual.startsWith(start)){
+  const boundary=manual.lastIndexOf(end);
+  if(boundary>=start.length)manual=manual.slice(boundary+end.length).replace(/^\n\n/,'');
+ }
+ const note=details?start+details+end+(manual?'\n\n'+manual:''):manual;
+ if(note.length>50000)throw Error('В одной ячейке слишком много пояснений. Скачайте Excel или снимите галочку «Описания и комментарии у сумм».');
+ return note;
 }
 function wlYearReportSave_(month,rows,expectedToken){
  month=wlYearReportAuthorize_(month);const payload=wlYearReportPayload_(rows);
@@ -66,12 +85,18 @@ function wlYearReportSave_(month,rows,expectedToken){
   const palette={title:'#27456c',header:'#27456c',section:'#e6eef9',group:'#f1f5fa',total:'#d7e5f5',warning:'#fff6df',normal:'#ffffff'};
   const rgb=hex=>({red:parseInt(hex.slice(1,3),16)/255,green:parseInt(hex.slice(3,5),16)/255,blue:parseInt(hex.slice(5,7),16)/255});
   const source=[{kind:'title',values:['БДДС ЦФО — '+month]},...payload.rows],data=Array.from({length:writeHeight},(_,ri)=>({values:Array.from({length:width},(_,ci)=>{
-   const row=source[ri],dark=row&&(row.kind==='title'||row.kind==='header'),kind=row?row.kind:'normal';let v=row&&ci<row.values.length?row.values[ci]:'';
-   if(ri===0&&ci===width-1)v=wlYearReportMonthLabel_(month);
-   else if(ri>0&&row&&width>payload.width&&row.values.length===payload.width){if(ci===width-1)v=row.values[payload.width-1];else if(ci>=payload.width-1)v='';}
-   return {userEnteredValue:typeof v==='number'?{numberValue:v}:{stringValue:String(v)},userEnteredFormat:{backgroundColor:rgb(palette[kind]),textFormat:{bold:kind!=='normal',foregroundColor:rgb(dark?'#ffffff':'#173f70')},numberFormat:{type:'NUMBER',pattern:'#,##0.00;[Red]-#,##0.00'}}};
+   const row=source[ri],dark=row&&(row.kind==='title'||row.kind==='header'),kind=row?row.kind:'normal';
+   // A reused block can be wider than this export. Amount and note must move together.
+   const indexFor=w=>ci===width-1?w-1:ci<w-1?ci:-1;
+   const src=ri>0&&row&&row.values.length===payload.width?indexFor(payload.width):ci;
+   const v=ri===0&&ci===width-1?wlYearReportMonthLabel_(month):row&&src>=0&&src<row.values.length?row.values[src]:'';
+   const old=previous&&state.notes[ri]?state.notes[ri][indexFor(previous.width)]:'';
+   const details=row&&row.notes&&row.notes[src];
+   const cell={userEnteredValue:typeof v==='number'?{numberValue:v}:{stringValue:String(v)},userEnteredFormat:{backgroundColor:rgb(palette[kind]),textFormat:{bold:kind!=='normal',foregroundColor:rgb(dark?'#ffffff':'#173f70')},numberFormat:{type:'NUMBER',pattern:'#,##0.00;[Red]-#,##0.00'}}};
+   if(old||details)cell.note=wlYearPaymentNote_(month,old,details);
+   return cell;
   })}));
-  requests.push({updateCells:{start:{sheetId:state.sheet.getSheetId(),rowIndex:0,columnIndex:start-1},rows:data,fields:'userEnteredValue,userEnteredFormat'}});
+  requests.push({updateCells:{start:{sheetId:state.sheet.getSheetId(),rowIndex:0,columnIndex:start-1},rows:data,fields:'userEnteredValue,userEnteredFormat,note'}});
   requests.push({updateDimensionProperties:{range:{sheetId:state.sheet.getSheetId(),dimension:'COLUMNS',startIndex:start-1,endIndex:start},properties:{pixelSize:300},fields:'pixelSize'}});
   if(width>1)requests.push({updateDimensionProperties:{range:{sheetId:state.sheet.getSheetId(),dimension:'COLUMNS',startIndex:start,endIndex:start+width-1},properties:{pixelSize:140},fields:'pixelSize'}});
   if(width>2){const range={sheetId,dimension:'COLUMNS',startIndex:start,endIndex:start+width-2};requests.push({addDimensionGroup:{range}},{updateDimensionGroup:{dimensionGroup:{range,depth:1,collapsed:true},fields:'collapsed'}});}

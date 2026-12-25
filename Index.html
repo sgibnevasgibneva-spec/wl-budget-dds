@@ -217,6 +217,10 @@ header{flex:0 0 auto;position:relative;top:auto}
 .report-menu[open]>summary::after{transform:translateY(2px) rotate(225deg)}
 .report-menu>div{position:absolute;top:calc(100% + 5px);right:0;width:max-content;max-width:calc(100vw - 56px);background:white;z-index:20;padding:5px;border:1px solid #d6e0f0;border-radius:10px;box-shadow:0 6px 20px #163b7126;display:grid;gap:2px}
 .report-menu>div>.btn{text-align:left;border:0;font-weight:600}
+.export-notes{display:flex;gap:7px;align-items:center;padding:9px 12px;color:#254577;cursor:pointer;font-weight:600;border-bottom:1px solid #e3eaf2}
+.export-notes input{margin:0;accent-color:#3554bf;width:15px;height:15px}
+.export-sharing{max-width:265px;color:#596b84;padding:6px 12px;line-height:1.4}
+.report-menu>div:has(.export-notes input:not(:checked)) .export-sharing{display:none}
 .export-progress{line-height:1.55;color:#244d88}
 .export-progress a{font-weight:bold;color:#244dbb}
 .export-progress small{font-size:11.5px;color:#516783;margin-left:8px}
@@ -247,13 +251,17 @@ header{flex:0 0 auto;position:relative;top:auto}
   <button class="btn active" id="summaryMonthly">По отделам за месяц</button><button class="btn" id="summaryDaily">По дням</button>
   <button class="btn" id="cfoFoldDepartments">Свернуть отделы</button><button class="btn" id="cfoFold">Свернуть статьи</button>
  </div></details><input class="input" id="summarySearch" placeholder="Найти статью ДДС" aria-label="Поиск статьи"><select class="input" id="summaryDept" aria-label="Фильтр по отделу"><option value="">Все доступные отделы</option></select><details class="report-menu admin-only hidden"><summary class="btn primary">Выгрузить</summary><div>
+ <label class="export-notes"><input id="cfoExcelNotes" type="checkbox" checked>Описания и комментарии у сумм</label>
  <button type="button" class="btn" id="downloadCfoReport">Скачать Excel</button>
- <button type="button" class="btn" id="saveCfoReport">Сохранить Excel на Google Диск</button>
+ <button type="button" class="btn" id="saveCfoReport">Сохранить Excel на общий Диск</button>
  <button type="button" class="btn" id="saveCfoYear">Добавить в таблицу за год</button>
+ <small class="export-sharing">На общем Диске примечания видны всем, у кого есть доступ к файлу.</small>
  </div></details></div><span class="status export-progress" id="cfoYearStatus" aria-live="polite"></span><span class="badge hidden" id="summaryTotal" aria-hidden="true"></span></div><div class="sumscroll"><table class="sumtable" id="summaryTable"><thead id="summaryHead"></thead><tbody id="summaryBody"></tbody></table></div></section>
 <section class="panel hidden" id="bddsView" aria-label="Бюджет движения денежных средств">
  <div class="toolbar"><div class="row"><h2 style="margin:0;font-size:17px">План-факт</h2><select class="input" id="bddsYearSelect" aria-label="Год для БДДС"></select><button class="btn" id="bddsRefresh">Обновить отчёт</button><button class="btn" id="bddsFold">Свернуть статьи</button><button class="btn" id="bddsFoldMonths">Развернуть месяцы</button><input class="input admin-only hidden" id="bddsFactMonth" type="month" aria-label="Месяц для загрузки факта"><button class="btn primary admin-only hidden" id="bddsFetchFact" title="Только чтение данных из ФинТабло">Получить факт из ФинТабло</button><details class="report-menu admin-only hidden"><summary class="btn primary">Выгрузить</summary><div>
- <button type="button" class="btn" id="downloadPlanReport">Скачать Excel</button><button type="button" class="btn" id="savePlanReport">Сохранить Excel на Google Диск</button>
+ <label class="export-notes"><input id="planExcelNotes" type="checkbox" checked>Описания и комментарии у сумм</label>
+ <button type="button" class="btn" id="downloadPlanReport">Скачать Excel</button><button type="button" class="btn" id="savePlanReport">Сохранить Excel на общий Диск</button>
+ <small class="export-sharing">На общем Диске примечания видны всем, у кого есть доступ к файлу.</small>
  </div></details></div><span class="status export-progress" id="planExportStatus" aria-live="polite"></span><span class="status" id="bddsStatus">План из бюджетов отделов. Факт поступит из ФинТабло.</span></div>
  <details id="bddsUnclassified" class="hidden"><summary id="bddsUnclassifiedTitle" aria-live="polite"></summary>
  <p>Проверьте статьи в справочнике и распределение платежей в ФинТабло. Затем повторно загрузите факт за нужный месяц.</p>
@@ -317,7 +325,7 @@ header{flex:0 0 auto;position:relative;top:auto}
 <li>Чтобы добавить или прочитать комментарий, нажмите значок сообщения в углу ячейки. Также работает правая кнопка мыши.</li>
 <li>Чтобы удалить строку, отметьте её галочкой и нажмите «Удалить выбранные». Можно выбрать сразу несколько строк.</li>
 <li>Статус сохранения виден вверху страницы. При ошибке нажмите «Повторить». Перед закрытием дождитесь надписи «Сохранено ✓». Если нажать «Скачать бюджет» во время сохранения, скачивание начнётся после записи изменений.</li>
-<li>Чтобы посмотреть итог, нажмите «Итого по статьям». При необходимости бюджет можно скачать кнопкой «Скачать бюджет».</li>
+<li>Чтобы посмотреть итог, нажмите «Итого по статьям». В скачанном бюджете наведите указатель на сумму с меткой в углу. Примечание покажет описание платежа и комментарии за день. Изменения примечаний в Excel остаются в файле.</li>
 </ol><div class="callout"><b>Важно:</b> после закрытия месяца изменить бюджет нельзя.</div></div>
 <div class="instruction admin-only hidden" id="adminGuide" style="margin-top:14px"><h2>Инструкция администратора</h2>
 <ol><li><b>Пользователи:</b> откройте «Настройки» и назначьте ФИО, Google email, видимость и редактирование отделов и вкладок. Не предоставляйте права администратора сотрудникам.</li>
@@ -325,6 +333,7 @@ header{flex:0 0 auto;position:relative;top:auto}
 <li><b>Закрытие года и архив:</b> с 1 января сотрудникам автоматически перестают показываться месяцы завершённого года. Администратор сохраняет доступ к историческим месяцам. Кнопка «Закрыть год» отдельно блокирует изменения, в том числе для администратора; резервный архив создавайте и проверяйте до закрытия.</li>
 <li><b>Excel:</b> скачайте бюджет в «Отделах», внесите изменения в дни и суммы, не меняйте ID строки и контрольную сумму, затем передайте файл администратору. В «Настройках» администратор проверит изменения и подтвердит импорт. Шаблон и выгрузка имеют одинаковую структуру.</li><li>В «БДДС ЦФО» откройте меню «Вид», чтобы свернуть отделы или статьи и переключиться на дни. В меню «Выгрузить» можно скачать Excel, сохранить его на общем Диске или добавить месяц в годовую таблицу. В отчёт попадут все разделы и отделы независимо от фильтров на экране.</li>
 <li>В разделе «План-факт» выберите завершённый месяц и нажмите «Получить факт из ФинТабло». Под названием месяца видно время последней загрузки по Москве. Раскройте «Проверить факт», чтобы увидеть пропуски. Для старых загрузок без подсчёта операций повторно получите факт. В «Выгрузить» доступен Excel за выбранный год.</li><li><b>ФинТабло:</b> в отдельной вкладке «ФинТабло» получите список статей, отметьте нужные изменения и подтвердите импорт в наш справочник. Это не отправляет данные в ФинТабло. Перед отправкой плана выберите месяц и сравните данные с ФинТабло. Отправка требует отдельного подтверждения.</li>
+<li>В меню «Выгрузить» галочка «Описания и комментарии у сумм» добавляет примечания в Excel и годовую Google Таблицу. Наведите указатель на сумму отдела или итог по статье. В «План-факте» у плана видны платежи отделов, у факта — обсуждение за месяц. Если факта нет, обсуждение прикреплено к плану. Для выгрузки без пояснений снимите галочку.</li>
 <li><b>Архивные статьи:</b> исключаются из новых выпадающих списков, но исторические строки и суммы остаются на месте. При необходимости вручную переклассифицируйте старые операции.</li>
 <li><b>Контроль:</b> проверяйте «Настройки → Проверка изменённых описаний», корзину, корректность импорта Excel и своды по отделам. Перед крупными изменениями сохраняйте резервную копию Google Sheets.</li></ol>
 </div></section>
@@ -438,8 +447,100 @@ function tableHead(){let h='<tr><th class="fixed c0"><input id="selectAllRows" t
 function addSelect(td,r,key,list){const s=document.createElement('select');s.disabled=!canEdit();s.setAttribute('aria-label',key);let options=['',...list];if(r[key]&&!list.includes(r[key]))options.splice(1,0,r[key]);options.forEach(v=>{let o=document.createElement('option');o.value=v;o.textContent=v||'Выберите из списка';s.appendChild(o)});s.value=r[key]||'';s.onchange=()=>{r[key]=s.value;queue(r,key,s.value);};td.appendChild(s);}
 
 // Compact, dependency-free XLSX export (valid OpenXML ZIP), generated from loaded rows.
-function xmlSafe(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));}
+function xmlSafe(value){return String(value==null?'':value).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));}
 function excelCol(n){let o='';for(n++;n;n=Math.floor((n-1)/26))o=String.fromCharCode(65+(n-1)%26)+o;return o;}
+function addCellNote(row,col,messages,context='',description=''){
+ const blocks=[],authors=new Set();
+ for(const message of messages){
+  const text=String(typeof message==='string'?message:message?.text||'').trim();
+  if(!text)continue;
+  const by=String(message.by||message.email||'').trim();
+  if(by)authors.add(by);
+  const when=message.at&&Number.isFinite(Date.parse(message.at))?factStamp(message.at)+' МСК':'';
+  const caption=[by,when].filter(Boolean).join(' · ');
+  blocks.push(caption?caption+'\n'+text:text);
+ }
+ if(!blocks.length&&!description)return;
+ if(!row.excelNotes)row.excelNotes=new Map();
+ const note=row.excelNotes.get(col)||{blocks:[],authors:new Set()};
+ note.blocks.push([context,description,...blocks].filter(Boolean).join('\n'));
+ for(const author of authors)note.authors.add(author);
+ row.excelNotes.set(col,note);
+}
+function addPaymentNote(row,col,payment){
+ const [year,month]=payment.month.split('-');
+ const date=String(payment.day).padStart(2,'0')+'.'+month+'.'+year;
+ const amount=payment.amount==null||payment.amount===''?'':money(payment.amount)+' ₽';
+ addCellNote(row,col,payment.messages,[payment.department,date,amount].filter(Boolean).join(' · '),payment.description);
+}
+// A native Excel note consists of the comment text and a hidden VML box.
+// Keep zero-based positions until the final worksheet (including title and headers) exists.
+function noteShape(row,col,index,text,department){
+ const left=col+1,top=Math.max(0,row-1);
+ const lines=text.split('\n').reduce((n,s)=>n+Math.max(1,Math.ceil(s.length/47)),0);
+ const height=Math.min(24,Math.max(5,lines+2)),right=left+(department?4:3);
+ return '<v:shape id="_x0000_s'+(1025+index)+'" type="#_x0000_t202" style="position:absolute;width:300pt;height:'+(height*15)+'pt;z-index:'+(index+1)+';visibility:hidden" fillcolor="#ffffe1" o:insetmode="auto">'+
+  '<v:fill color2="#ffffe1"/><v:shadow on="t" color="black" obscured="t"/><v:path o:connecttype="none"/>'+
+  '<v:textbox style="mso-direction-alt:auto"><div style="text-align:left"/></v:textbox>'+
+  '<x:ClientData ObjectType="Note"><x:MoveWithCells/><x:SizeWithCells/>'+
+  '<x:Anchor>'+[left,10,top,4,right,10,top+height,4].join(', ')+'</x:Anchor>'+
+  '<x:AutoFill>False</x:AutoFill><x:Row>'+row+'</x:Row><x:Column>'+col+'</x:Column></x:ClientData></v:shape>';
+}
+function attachExcelNotes(parts,rows,department=false){
+ const authors=new Map(),comments=[],shapes=[],overflow=[];
+ const documentStart='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ const rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ const main='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+ const types='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ rows.forEach((row,ri)=>{
+  if(!row.excelNotes)return;
+  for(const [ci,note] of row.excelNotes){
+   const ref=excelCol(ci)+(ri+1);
+   const author=note.authors.size===1?[...note.authors][0]:'Бюджет ДДС';
+   if(!authors.has(author))authors.set(author,authors.size);
+   let text=note.blocks.join('\n\n');
+   // Excel has a length limit for a single note. Preserve the full discussion.
+   if(text.length>32767){
+    const sheet=department?'Комментарии':'Длинные примечания';
+    if(!department)overflow.push({ref,text});
+    const end=text.length;
+    text=text.slice(0,32000).replace(/[\uD800-\uDBFF]$/,'')+'…\n\nПолный текст ('+end+' зн.) на листе «'+sheet+'».';
+   }
+   shapes.push(noteShape(ri,ci,shapes.length,text,department));
+   comments.push('<comment ref="'+ref+'" authorId="'+authors.get(author)+'"><text><t xml:space="preserve">'+xmlSafe(text)+'</t></text></comment>');
+  }
+ });
+ if(!comments.length)return;
+ function update(name,tag,xml){
+  const file=parts.find(p=>p[0]===name);
+  file[1]=file[1].replace(tag,()=>xml+tag);
+ }
+ update('[Content_Types].xml','<Override','<Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/>');
+ update('[Content_Types].xml','</Types>','<Override PartName="/xl/comments1.xml" ContentType="'+types+'comments+xml"/>');
+ update('xl/worksheets/sheet1.xml','</worksheet>','<legacyDrawing xmlns:r="'+rel+'" r:id="rId1"/>');
+ parts.push(
+  ['xl/worksheets/_rels/sheet1.xml.rels',documentStart+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+   '<Relationship Id="rId1" Type="'+rel+'/vmlDrawing" Target="../drawings/vmlDrawing1.vml"/>'+
+   '<Relationship Id="rId2" Type="'+rel+'/comments" Target="../comments1.xml"/></Relationships>'],
+  ['xl/comments1.xml',documentStart+'<comments xmlns="'+main+'"><authors>'+[...authors.keys()].map(a=>'<author>'+xmlSafe(a)+'</author>').join('')+
+   '</authors><commentList>'+comments.join('')+'</commentList></comments>'],
+  ['xl/drawings/vmlDrawing1.vml','<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">'+
+   '<o:shapelayout v:ext="edit"><o:idmap v:ext="edit" data="'+Array.from({length:Math.ceil(shapes.length/1024)},(_,i)=>i+1).join(',')+'"/></o:shapelayout>'+
+   '<v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202" path="m,l,21600r21600,l21600,xe">'+
+   '<v:stroke joinstyle="miter"/><v:path gradientshapeok="t" o:connecttype="rect"/></v:shapetype>'+shapes.join('')+'</xml>']
+ );
+ if(overflow.length){
+  update('[Content_Types].xml','</Types>','<Override PartName="/xl/worksheets/sheet2.xml" ContentType="'+types+'worksheet+xml"/>');
+  update('xl/workbook.xml','</sheets>','<sheet name="Длинные примечания" sheetId="2" r:id="rId3"/>');
+  update('xl/_rels/workbook.xml.rels','</Relationships>','<Relationship Id="rId3" Type="'+rel+'/worksheet" Target="worksheets/sheet2.xml"/>');
+  const lines=[['Ячейка отчёта','Текст примечания']];
+  lines[0].reportKind='header';
+  for(const {ref,text} of overflow){
+   for(const line of text.split('\n'))for(const chunk of line.match(/.{1,90}/gu)||[''])lines.push([ref,chunk]);
+  }
+  parts.push(['xl/worksheets/sheet2.xml',reportSheetXml(lines).replace('width="19"','width="120"')]);
+ }
+}
 function sheetXml(data,withTotals){
  const lines=data.map((row,ri)=>'<row r="'+(ri+1)+'"'+(ri===0?' ht="32" customHeight="1"':'')+'>'+row.map((val,ci)=>{
   const cell=excelCol(ci)+(ri+1);
@@ -485,6 +586,7 @@ function excelBudgetPackage(records,filename,comments){
   ['xl/styles.xml','<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00;[Red](#,##0.00);–"/></numFmts><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF27456C"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFill="1" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
   ['xl/worksheets/sheet1.xml',sheetXml(budget,true)],['xl/worksheets/sheet2.xml',sheetXml(notes,false)]
  ];
+ attachExcelNotes(parts,budget,true);
  startFileDownload(makeStoredZip(parts),filename);
 }
 // Export the fully expanded report as values, without changing the visible filters.
@@ -494,7 +596,7 @@ function reportTableMatrix(head,body){
 }
 function reportSheetXml(matrix,options={}){
  const columns=Math.max(1,...matrix.map(r=>r.length)),styles={normal:[0,1],header:[2,2],title:[2,2],section:[3,4],group:[5,6],total:[7,8],warning:[9,10]};
- const lines=matrix.map((row,ri)=>{const kind=styles[row.reportKind]||styles.normal,cells=[];for(let ci=0;ci<columns;ci++){const value=row[ci]??'';if(value===''&&kind===styles.normal)continue;const numeric=typeof value==='number'&&Number.isFinite(value),style=kind[numeric?1:0],ref=excelCol(ci)+(ri+1);cells.push(numeric?'<c r="'+ref+'" s="'+style+'"><v>'+value+'</v></c>':'<c r="'+ref+'" s="'+style+'" t="inlineStr"><is><t xml:space="preserve">'+xmlSafe(value)+'</t></is></c>');}return '<row r="'+(ri+1)+'">'+cells.join('')+'</row>';}).join('');
+ const lines=matrix.map((row,ri)=>{const kind=styles[row.reportKind]||styles.normal,cells=[];for(let ci=0;ci<columns;ci++){const value=row[ci]??'';if(value===''&&kind===styles.normal&&!row.excelNotes?.has(ci))continue;const numeric=typeof value==='number'&&Number.isFinite(value),style=kind[numeric?1:0],ref=excelCol(ci)+(ri+1);cells.push(numeric?'<c r="'+ref+'" s="'+style+'"><v>'+value+'</v></c>':'<c r="'+ref+'" s="'+style+'" t="inlineStr"><is><t xml:space="preserve">'+xmlSafe(value)+'</t></is></c>');}return '<row r="'+(ri+1)+'">'+cells.join('')+'</row>';}).join('');
  const grouped=options.kind==='cfo'&&columns>2,freeze=Math.max(1,Number(options.headerRows)||1);
  const cols=grouped?'<col min="2" max="'+(columns-1)+'" width="19" customWidth="1" outlineLevel="1"/><col min="'+columns+'" max="512" width="19" customWidth="1"/>':'<col min="2" max="512" width="19" customWidth="1"/>';
  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><outlinePr summaryRight="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showOutlineSymbols="1"><pane xSplit="1" ySplit="'+freeze+'" topLeftCell="B'+(freeze+1)+'" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15" outlineLevelCol="'+(grouped?1:0)+'"/><cols><col min="1" max="1" width="44" customWidth="1"/>'+cols+'</cols><sheetData>'+lines+'</sheetData></worksheet>';
@@ -508,23 +610,80 @@ function reportXlsx(matrix,kind,period){
  ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
  ['xl/styles.xml','<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00;[Red]-#,##0.00"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Arial"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Arial"/></font><font><b/><color rgb="FF173F70"/><sz val="11"/><name val="Arial"/></font></fonts><fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF27456C"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE6EEF9"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1F5FA"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD7E5F5"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF6DF"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="11"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFill="1" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFill="1" applyFont="1"/><xf numFmtId="164" fontId="2" fillId="3" borderId="0" xfId="0" applyFill="1" applyFont="1" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="4" borderId="0" xfId="0" applyFill="1" applyFont="1"/><xf numFmtId="164" fontId="2" fillId="4" borderId="0" xfId="0" applyFill="1" applyFont="1" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="5" borderId="0" xfId="0" applyFill="1" applyFont="1"/><xf numFmtId="164" fontId="2" fillId="5" borderId="0" xfId="0" applyFill="1" applyFont="1" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="6" borderId="0" xfId="0" applyFill="1" applyFont="1"/><xf numFmtId="164" fontId="2" fillId="6" borderId="0" xfId="0" applyFill="1" applyFont="1" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
  ['xl/worksheets/sheet1.xml',reportSheetXml(reportRows,options)]
- ];return makeStoredZip(parts);
+ ];
+ attachExcelNotes(parts,reportRows);
+ return makeStoredZip(parts);
 }
-function exportReportMatrix(kind,snapshot,period){
+function annotateCfoAmounts(matrix,body,source,departments,month){
+ // Same category name can occur as both income and expense or as a group heading.
+ const columns=new Map(departments.map((name,i)=>[name,i+1])),articles=new Map();
+ for(const row of source){
+  if(!row.paymentNotes?.length||!columns.has(row.department))continue;
+  const key=cashFlowType(row)+'|'+row.category;
+  if(!articles.has(key))articles.set(key,[]);
+  for(const payment of row.paymentNotes){
+   if(payment.month===month&&payment.department===row.department)articles.get(key).push(payment);
+  }
+ }
+ for(const tr of body.rows){
+  const payments=articles.get(tr.dataset.cfoArticle);
+  if(!payments)continue;
+  const row=matrix[matrix.headerRows+tr.sectionRowIndex];
+  for(const payment of payments.sort((a,b)=>a.day-b.day)){
+   addPaymentNote(row,columns.get(payment.department),payment);
+   addPaymentNote(row,departments.length+1,payment);
+  }
+ }
+}
+function annotatePlanAmounts(matrix,body,includeNotes){
+ const plans=new Map(bddsData.articles.map(item=>[item.id,item.paymentNotes]));
+ // Use the final, joined table so that historical months and duplicate names
+ // cannot shift a note to a neighbouring month or a different line.
+ for(const tr of body.rows){
+  const row=matrix[matrix.headerRows+tr.sectionRowIndex];
+  let planCol=-1;
+  for(const td of tr.cells){
+   if(td.classList.contains('bdds-month-start'))planCol=td.cellIndex;
+   if(!td.classList.contains('bdds-comment-cell'))continue;
+   if(!includeNotes){row[td.cellIndex]='';continue;}
+   const button=td.querySelector('[data-comment-key]');
+   if(!button||planCol<1||td.cellIndex!==planCol+4)continue;
+   const key=decodeURIComponent(button.dataset.commentKey),month=button.dataset.commentMonth;
+   const payments=plans.get(key)?.[month]||[];
+   for(const payment of [...payments].sort((a,b)=>a.day-b.day)){
+    if(payment.month===month)addPaymentNote(row,planCol,payment);
+   }
+   const messages=bddsCommentsForCell(month,key);
+   // The month discussion belongs to the fact when present, otherwise to the plan.
+   const target=typeof row[planCol+1]==='number'?planCol+1:planCol;
+   addCellNote(row,target,messages,'План-факт · '+monthLabel(month));
+  }
+ }
+}
+function exportReportMatrix(kind,snapshot,period,includeNotes=true){
  const old={boot,dict,rows,monthKey,activeTab,cfoCollapsed,cfoDepartmentsCollapsed,summaryMode,summaryText,summaryDepartment,cfoFundsByYear,bddsData,bddsFactData,bddsHistoryData,bddsHistoryMode,bddsYear,bddsExpandedMonths,bddsCollapsed,bddsFocusTarget};
  try{
   boot=snapshot.boot;dict=boot.dict;
   if(kind==='cfo'){
    monthKey=period;rows=snapshot.month.rows;activeTab='ЦФО';summaryMode='monthly';summaryText='';summaryDepartment='';cfoCollapsed=false;cfoDepartmentsCollapsed=false;cfoFundsByYear={...cfoFundsByYear,[period.slice(0,4)]:snapshot.funds};renderSummary();
-   return reportTableMatrix($('summaryHead'),$('summaryBody'));
+   const matrix=reportTableMatrix($('summaryHead'),$('summaryBody'));
+   if(includeNotes)annotateCfoAmounts(matrix,$('summaryBody'),rows,boot.user.view,monthKey);
+   return matrix;
   }
   bddsYear=period;activeTab='БДДС';bddsData=snapshot.plan;bddsFactData=null;(snapshot.facts||[]).forEach(bddsApplyFactSnapshot);bddsHistoryData=snapshot.history;bddsHistoryMode=!!snapshot.history;bddsCollapsed=false;bddsFocusTarget='';bddsExpandedMonths=new Set(Array.from({length:12},(_,i)=>period+'-'+String(i+1).padStart(2,'0')));
   const combine=bddsCombineTables;try{bddsCombineTables=()=>{};renderBddsView();if(bddsHistoryMode)renderBddsHistory();}finally{bddsCombineTables=combine;}bddsCombineTables();
-  return reportTableMatrix($('bddsCombinedHead'),$('bddsCombinedBody'));
+  const matrix=reportTableMatrix($('bddsCombinedHead'),$('bddsCombinedBody'));
+  annotatePlanAmounts(matrix,$('bddsCombinedBody'),includeNotes);
+  return matrix;
  }finally{
   ({boot,dict,rows,monthKey,activeTab,cfoCollapsed,cfoDepartmentsCollapsed,summaryMode,summaryText,summaryDepartment,cfoFundsByYear,bddsData,bddsFactData,bddsHistoryData,bddsHistoryMode,bddsYear,bddsExpandedMonths,bddsCollapsed,bddsFocusTarget}=old);
   if(kind==='cfo')renderSummary();else if(bddsData){renderBddsView();if(bddsHistoryMode&&bddsHistoryData)renderBddsHistory();}
  }
+}
+function yearReportRow(row){
+ const values=Array.from(row,v=>v==null?'':v),result={values,kind:row.reportKind||'normal'};
+ if(row.excelNotes)result.notes=values.map((_,col)=>row.excelNotes.get(col)?.blocks.join('\n\n')||'');
+ return result;
 }
 function reportTimer(box){
  const start=performance.now(),timings=[];let paused=0;
@@ -563,6 +722,7 @@ async function reportToDrive(kind,period,blob,check){
 async function exportReport(kind,drive,annual=false){
  if(!boot||!boot.user.admin)return;
  const cfo=kind==='cfo',box=$(cfo?'cfoYearStatus':'planExportStatus');
+ const includeNotes=$(cfo?'cfoExcelNotes':'planExcelNotes').checked;
  const buttons=(cfo?['downloadCfoReport','saveCfoReport','saveCfoYear']:['downloadPlanReport','savePlanReport']).map($);
  if(buttons.some(b=>b.disabled))return;
  const selectedPeriod=()=>cfo?monthKey:bddsYear;
@@ -586,16 +746,16 @@ async function exportReport(kind,drive,annual=false){
    check();
    if(state.monthExists){
     const before=performance.now();
-    const update=confirm('Обновить '+caption+' в годовой таблице? Данные и оформление этого месяца будут заменены. Остальные месяцы сохранятся.');
+    const update=confirm('Обновить '+caption+' в годовой таблице? Данные и оформление этого месяца будут заменены. '+(includeNotes?'Описания и комментарии будут видны всем, у кого есть доступ к таблице.':'Примечания прошлой выгрузки за этот месяц будут убраны.')+' Остальные месяцы сохранятся.');
     timer.exclude(performance.now()-before);
     if(!update){box.textContent='Обновление отменено.';return;}
    }
   }
-  const snapshot=await timer.measure('данные','Получаем данные · '+caption+'…',()=>call('wlReportExportData',kind,period));
+  const snapshot=await timer.measure('данные','Получаем данные · '+caption+'…',()=>call('wlReportExportData',kind,period,includeNotes));
   check();
   const file=await timer.measure(annual?'таблица':'Excel',annual?'Готовим таблицу…':'Формируем Excel…',()=>{
-   const matrix=exportReportMatrix(kind,snapshot,period);
-   return annual?matrix.map(r=>({values:Array.from(r,v=>v==null?'':v),kind:r.reportKind||'normal'})):reportXlsx(matrix,kind,period);
+   const matrix=exportReportMatrix(kind,snapshot,period,includeNotes);
+   return annual?matrix.map(yearReportRow):reportXlsx(matrix,kind,period);
   });
   check();
   if(annual){
@@ -630,7 +790,13 @@ function exportSavedDepartment(){
  const own=rows.filter(r=>r.department===dept),data=[],comments=[];
  for(const r of own){
    data.push([monthKey,dept,r.payment||'',r.source||'',r.category||'',r.description||'',...Array.from({length:31},(_,i)=>Number((r.amounts||{})[i+1])||''),rowSum(r),r.id,excelFingerprint(monthKey,r),cashFlowType(r)==='income'?'Поступление':'Списание']);
-   Object.entries(r.notes||{}).forEach(([day,raw])=>commentMessages(raw).forEach(msg=>comments.push([r.id,monthKey,dept,r.category||'',r.description||'',day,msg.by||'',msg.email||'',msg.at||'',msg.text||''])));
+   const record=data[data.length-1],description=String(r.description||'').trim();
+   for(let day=1;day<=31;day++){
+    const messages=commentMessages((r.notes||{})[day]).filter(Boolean);
+    for(const msg of messages)comments.push([r.id,monthKey,dept,r.category||'',description,day,msg.by||'',msg.email||'',msg.at||'',typeof msg==='string'?msg:msg.text||'']);
+    const col=day+5; // Day 1 is column G of the round-trip template.
+    if(messages.length||record[col]!==''&&description)addCellNote(record,col,messages,'',description);
+   }
  }
  excelBudgetPackage(data,'WL_Бюджет_'+dept.replace(/[\\/:*?"<>|]/g,'_')+'_'+monthKey+'.xlsx',comments);
 }
@@ -1448,6 +1614,7 @@ function renderSummary(){
  const body=$('summaryBody');body.innerHTML='';
  function addGroupRow(group,title,kind,totalOnly=false){
   const tr=document.createElement('tr');tr.className=kind||'';
+  if(!kind&&group.length===1)tr.dataset.cfoArticle=group[0].type+'|'+group[0].name;
   const label=document.createElement('td');label.className='catcol';label.textContent=title;tr.appendChild(label);
   if(showDepartments){deps.forEach(d=>{const td=document.createElement('td');td.className='num';const val=group.reduce((s,x)=>s+(x.byDept[d]||0),0);td.textContent=totalOnly?'':money(val);tr.appendChild(td);});}
   else if(!monthly){for(let d=1;d<=days;d++){const td=document.createElement('td');td.className='num';const val=group.reduce((s,x)=>s+(x.byDay[d]||0),0);td.textContent=totalOnly?'':val?fmt.format(val):'—';tr.appendChild(td);}}
